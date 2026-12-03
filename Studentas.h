@@ -1,5 +1,6 @@
 #pragma once
 
+#include <iosfwd>
 #include <string>
 #include <vector>
 #include <list>
@@ -14,13 +15,14 @@ public:
     Studentas(std::string vardas, std::string pavarde,
         std::vector<int> namuDarbai, int egzaminas);
 
+    // Rule of Three
     Studentas(const Studentas& kitas);
-    Studentas(Studentas&& kitas) noexcept;
-
     Studentas& operator=(const Studentas& kitas);
-    Studentas& operator=(Studentas&& kitas) noexcept;
-
     ~Studentas();
+
+    // Papildomai realizuoti perkėlimo metodai.
+    Studentas(Studentas&& kitas) noexcept;
+    Studentas& operator=(Studentas&& kitas) noexcept;
 
     const std::string& vardas() const noexcept;
     const std::string& pavarde() const noexcept;
@@ -47,6 +49,12 @@ private:
 
     void apskaiciuotiGalutinius();
 };
+
+// Ivesties formatas: vardas pavarde ND_kiekis ND1 ... NDn egzaminas
+std::istream& operator>>(std::istream& in, Studentas& studentas);
+
+// Studentas isvedamas su pazymiais ir abiem galutiniais rezultatais.
+std::ostream& operator<<(std::ostream& out, const Studentas& studentas);
 
 bool rikiuotiPagalVarda(
     const Studentas& a,
