@@ -1,4 +1,3 @@
-
 #include "Testavimas.h"
 #include "Failai.h"
 #include "Studentas.h"
@@ -214,14 +213,14 @@ namespace
             << "Strategija | Vargsiukai | Kietiakai | Vidutinis laikas (s)\n";
 
         std::ofstream csv(
-            "v1_1_rezultatai.csv",
+            "v1_2_rezultatai.csv",
             std::ios::app
         );
 
         if (!csv)
         {
             throw std::runtime_error(
-                "Nepavyko atidaryti v1_1_rezultatai.csv"
+                "Nepavyko atidaryti v1_2_rezultatai.csv"
             );
         }
 
@@ -368,7 +367,6 @@ namespace
         return laikas;
     }
 }
-
 // =========================================
 // VECTOR STL ALGORITMU PALYGINIMAS
 // =========================================
@@ -399,14 +397,14 @@ void palygintiVectorAlgoritmus(
     };
 
     std::ofstream csv(
-        "v1_1_vector_algoritmai.csv",
+        "v1_2_vector_algoritmai.csv",
         std::ios::app
     );
 
     if (!csv)
     {
         throw std::runtime_error(
-            "Nepavyko atidaryti v1_1_vector_algoritmai.csv"
+            "Nepavyko atidaryti v1_2_vector_algoritmai.csv"
         );
     }
 
@@ -418,7 +416,6 @@ void palygintiVectorAlgoritmus(
     for (int alg = 1; alg <= 4; ++alg)
     {
         double suma = 0.0;
-
         std::size_t kiekis = 0;
 
         for (int i = 0; i < kiekisPaleidimu; ++i)
@@ -627,7 +624,7 @@ void palygintiStructIrClass(
         << std::left
         << std::setw(18) << "Matavimas"
         << std::setw(18) << "STRUCT (v1.0)"
-        << std::setw(18) << "CLASS (v1.1)"
+        << std::setw(18) << "CLASS (v1.2)"
         << '\n';
 
     std::cout << std::string(54, '-') << '\n';
@@ -663,7 +660,6 @@ void palygintiStructIrClass(
     std::cout
         << "====================================================\n";
 }
-
 // =========================================
 // PAGRINDINIS TESTAVIMO REZIMAS
 // =========================================
@@ -844,4 +840,72 @@ void testuotiKeliskart(int kiekisPaleidimu)
     std::cout
         << "\nTestavimas baigtas.\n"
         << "Pagrindiniai rezultatai irasyti i CSV failus.\n";
+}
+
+// =========================================
+// RULE OF THREE IR I/O OPERATORIU DEMONSTRAVIMAS
+// =========================================
+
+void demonstruotiRuleOfThree()
+{
+    std::cout
+        << "\nStudento duomenu ivedimas operatoriumi >>\n"
+        << "Formatas: vardas pavarde ND_kiekis ND1 ... NDn egzaminas\n"
+        << "Pavyzdys: Jonas Jonaitis 3 8 9 10 7\n"
+        << "Iveskite duomenis: ";
+
+    {
+        Studentas originalus;
+
+        if (!(std::cin >> originalus))
+        {
+            std::cin.clear();
+
+            std::cin.ignore(
+                std::numeric_limits<std::streamsize>::max(), '\n');
+
+            std::cout << "Neteisingi studento duomenys.\n";
+            return;
+        }
+
+        // Kopijavimo konstruktoriaus demonstravimas.
+        Studentas kopija(originalus);
+
+        // Kopijavimo priskyrimo operatoriaus demonstravimas.
+        Studentas priskirtas;
+        priskirtas = originalus;
+
+        std::cout << "\nOriginalus objektas (operator<<):\n"
+            << originalus << "\n\n"
+            << "Nukopijuotas objektas (kopijavimo konstruktorius):\n"
+            << kopija << "\n\n"
+            << "Priskirtas objektas (operator=):\n"
+            << priskirtas << "\n";
+
+        // Isvedimo operatorius naudojamas ir failo srautui.
+        std::ofstream rezultatai(
+            "studento_operatoriu_rezultatas.txt");
+
+        if (!rezultatai)
+            throw std::runtime_error(
+                "Nepavyko sukurti studento_operatoriu_rezultatas.txt");
+
+        rezultatai << "Originalus objektas:\n"
+            << originalus << "\n\n"
+            << "Kopija:\n"
+            << kopija << "\n\n"
+            << "Priskirtas objektas:\n"
+            << priskirtas << '\n';
+
+        std::cout
+            << "\nRezultatai taip pat issaugoti faile "
+            << "studento_operatoriu_rezultatas.txt\n";
+
+        // Kai iseinama is sio bloko, sunaikinami visi trys objektai.
+        // Taip naturaliai iskvieciamas Studentas destruktorius.
+    }
+
+    std::cout
+        << "Demonstravimo objektai isejo is veikimo srities; "
+        << "ju destruktoriai buvo iskviesti automatiškai.\n";
 }
