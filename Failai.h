@@ -1,4 +1,4 @@
-#pragma once
+#pr#pragma once
 
 #include "Studentas.h"
 
