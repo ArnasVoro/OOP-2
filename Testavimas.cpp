@@ -1,6 +1,7 @@
 #include "Testavimas.h"
 #include "Failai.h"
 #include "Studentas.h"
+#include "Zmogus.h"
 
 #include <algorithm>
 #include <chrono>
@@ -15,6 +16,7 @@
 #include <string>
 #include <vector>
 #include <utility>
+#include <type_traits>
 
 namespace
 {
@@ -213,14 +215,14 @@ namespace
             << "Strategija | Vargsiukai | Kietiakai | Vidutinis laikas (s)\n";
 
         std::ofstream csv(
-            "v1_2_rezultatai.csv",
+            "v1_5_rezultatai.csv",
             std::ios::app
         );
 
         if (!csv)
         {
             throw std::runtime_error(
-                "Nepavyko atidaryti v1_2_rezultatai.csv"
+                "Nepavyko atidaryti v1_5_rezultatai.csv"
             );
         }
 
@@ -367,6 +369,7 @@ namespace
         return laikas;
     }
 }
+
 // =========================================
 // VECTOR STL ALGORITMU PALYGINIMAS
 // =========================================
@@ -397,14 +400,14 @@ void palygintiVectorAlgoritmus(
     };
 
     std::ofstream csv(
-        "v1_2_vector_algoritmai.csv",
+        "v1_5_vector_algoritmai.csv",
         std::ios::app
     );
 
     if (!csv)
     {
         throw std::runtime_error(
-            "Nepavyko atidaryti v1_2_vector_algoritmai.csv"
+            "Nepavyko atidaryti v1_5_vector_algoritmai.csv"
         );
     }
 
@@ -416,6 +419,7 @@ void palygintiVectorAlgoritmus(
     for (int alg = 1; alg <= 4; ++alg)
     {
         double suma = 0.0;
+
         std::size_t kiekis = 0;
 
         for (int i = 0; i < kiekisPaleidimu; ++i)
@@ -593,7 +597,6 @@ void palygintiStructIrClass(
     }
 
     // Apskaiciuojami vidutiniai laikai.
-
     structSkaitymas /= kartai;
     structSkirstymas /= kartai;
 
@@ -624,7 +627,7 @@ void palygintiStructIrClass(
         << std::left
         << std::setw(18) << "Matavimas"
         << std::setw(18) << "STRUCT (v1.0)"
-        << std::setw(18) << "CLASS (v1.2)"
+        << std::setw(18) << "CLASS (v1.5)"
         << '\n';
 
     std::cout << std::string(54, '-') << '\n';
@@ -660,6 +663,7 @@ void palygintiStructIrClass(
     std::cout
         << "====================================================\n";
 }
+
 // =========================================
 // PAGRINDINIS TESTAVIMO REZIMAS
 // =========================================
@@ -848,7 +852,14 @@ void testuotiKeliskart(int kiekisPaleidimu)
 
 void demonstruotiRuleOfThree()
 {
+    static_assert(std::is_abstract<Zmogus>::value,
+        "Zmogus klase privalo buti abstrakti.");
+
     std::cout
+        << "\nPAVELDEJIMO IR ABSTRAKCIJOS DEMONSTRAVIMAS\n"
+        << "Zmogus yra abstrakti klase: taip (patikrinta static_assert).\n"
+        << "Tiesiogiai sukurti Zmogus objekto negalima, nes klase turi grynaja virtualia funkcija.\n"
+        << "Studentas yra isvestine klase: class Studentas : public Zmogus.\n"
         << "\nStudento duomenu ivedimas operatoriumi >>\n"
         << "Formatas: vardas pavarde ND_kiekis ND1 ... NDn egzaminas\n"
         << "Pavyzdys: Jonas Jonaitis 3 8 9 10 7\n"
@@ -856,17 +867,22 @@ void demonstruotiRuleOfThree()
 
     {
         Studentas originalus;
-
         if (!(std::cin >> originalus))
         {
             std::cin.clear();
-
             std::cin.ignore(
                 std::numeric_limits<std::streamsize>::max(), '\n');
-
             std::cout << "Neteisingi studento duomenys.\n";
             return;
         }
+
+        // Polimorfizmo demonstravimas: bazines klases rodykle rodo i Studentas objekta.
+        Zmogus* zmogus = &originalus;
+        std::cout << "\nIsvestines klases objektas per Zmogus rodykle:\n";
+        zmogus->spausdinti(std::cout);
+        std::cout << '\n';
+
+        // Zmogus objektas; // NEKOMPILIUOTU: Zmogus yra abstrakti klase.
 
         // Kopijavimo konstruktoriaus demonstravimas.
         Studentas kopija(originalus);
@@ -883,19 +899,14 @@ void demonstruotiRuleOfThree()
             << priskirtas << "\n";
 
         // Isvedimo operatorius naudojamas ir failo srautui.
-        std::ofstream rezultatai(
-            "studento_operatoriu_rezultatas.txt");
-
+        std::ofstream rezultatai("studento_operatoriu_rezultatas.txt");
         if (!rezultatai)
             throw std::runtime_error(
                 "Nepavyko sukurti studento_operatoriu_rezultatas.txt");
 
-        rezultatai << "Originalus objektas:\n"
-            << originalus << "\n\n"
-            << "Kopija:\n"
-            << kopija << "\n\n"
-            << "Priskirtas objektas:\n"
-            << priskirtas << '\n';
+        rezultatai << "Originalus objektas:\n" << originalus << "\n\n"
+            << "Kopija:\n" << kopija << "\n\n"
+            << "Priskirtas objektas:\n" << priskirtas << '\n';
 
         std::cout
             << "\nRezultatai taip pat issaugoti faile "
@@ -907,5 +918,5 @@ void demonstruotiRuleOfThree()
 
     std::cout
         << "Demonstravimo objektai isejo is veikimo srities; "
-        << "ju destruktoriai buvo iskviesti automatiškai.\n";
+        << "Studentas ir bazines Zmogus dalies destruktoriai buvo iskviesti automatiškai.\n";
 }
