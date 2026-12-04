@@ -1,4 +1,3 @@
-
 #pragma once
 
 #include <string>
@@ -16,3 +15,5 @@ void palygintiStructIrClass(
     int kartai,
     int kriterijus
 );
+
+void demonstruotiRuleOfThree();
