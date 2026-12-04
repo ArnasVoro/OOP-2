@@ -71,12 +71,8 @@ namespace
             if (galutinis(*it, kriterijus) < 5.0)
             {
                 auto dabartinis = it++;
-
                 vargsiukai.splice(
-                    vargsiukai.end(),
-                    grupe,
-                    dabartinis
-                );
+                    vargsiukai.end(), grupe, dabartinis);
             }
             else
                 ++it;
@@ -96,20 +92,16 @@ namespace
             [kriterijus](const Studentas& s)
             {
                 return galutinis(s, kriterijus) < 5.0;
-            }
-        );
+            });
 
         vargsiukai.reserve(
             static_cast<std::size_t>(
-                std::distance(grupe.begin(), riba)
-                )
-        );
+                std::distance(grupe.begin(), riba)));
 
         std::move(
             grupe.begin(),
             riba,
-            std::back_inserter(vargsiukai)
-        );
+            std::back_inserter(vargsiukai));
 
         grupe.erase(grupe.begin(), riba);
     }
@@ -126,13 +118,8 @@ namespace
             auto dabartinis = it++;
 
             if (galutinis(*dabartinis, kriterijus) < 5.0)
-            {
                 vargsiukai.splice(
-                    vargsiukai.end(),
-                    grupe,
-                    dabartinis
-                );
-            }
+                    vargsiukai.end(), grupe, dabartinis);
         }
     }
 }
@@ -163,8 +150,7 @@ void generuotiTestiniusFailus(
     {
         if (pasirinkimas < 0 || pasirinkimas >= 5)
             throw std::invalid_argument(
-                "Neteisingas testinio failo pasirinkimas."
-            );
+                "Neteisingas testinio failo pasirinkimas.");
 
         const int n = dydziai[pasirinkimas];
 
@@ -175,8 +161,7 @@ void generuotiTestiniusFailus(
 
         if (!f)
             throw std::runtime_error(
-                "Nepavyko sugeneruoti failo: " + failoVardas
-            );
+                "Nepavyko sugeneruoti failo: " + failoVardas);
 
         f << "Vardas Pavarde ND1 ND2 ND3 ND4 ND5 "
             "ND6 ND7 ND8 ND9 ND10 Egzaminas\n";
@@ -224,8 +209,7 @@ void skirstytiIGrupes(
 
     else
         throw std::invalid_argument(
-            "Neteisingas strategijos numeris."
-        );
+            "Neteisingas strategijos numeris.");
 }
 
 // LIST SKIRSTYMAS
@@ -253,6 +237,5 @@ void skirstytiIGrupes(
 
     else
         throw std::invalid_argument(
-            "Neteisingas strategijos numeris."
-        );
+            "Neteisingas strategijos numeris.");
 }
