@@ -1,13 +1,14 @@
 #pragma once
 
+#include "Zmogus.h"
+
 #include <iosfwd>
 #include <string>
 #include <vector>
 #include <list>
 
-// Studentas yra pilnaverte klase: duomenys privatūs,
-// o skaitymui naudojami getteriai.
-class Studentas
+// Studentas yra isvestine klase is abstrakcios bazines klases Zmogus.
+class Studentas : public Zmogus
 {
 public:
     Studentas() noexcept;
@@ -18,16 +19,13 @@ public:
     // Rule of Three
     Studentas(const Studentas& kitas);
     Studentas& operator=(const Studentas& kitas);
-    ~Studentas();
+    ~Studentas() override;
 
     // Papildomai realizuoti perkėlimo metodai.
     Studentas(Studentas&& kitas) noexcept;
     Studentas& operator=(Studentas&& kitas) noexcept;
 
-    const std::string& vardas() const noexcept;
-    const std::string& pavarde() const noexcept;
     const std::vector<int>& namuDarbai() const noexcept;
-
     int egzaminoPazymys() const noexcept;
     double galutinisVidurkis() const noexcept;
     double galutineMediana() const noexcept;
@@ -38,11 +36,11 @@ public:
     static double skaiciuotiMediana(
         const std::vector<int>& pazymiai);
 
-private:
-    std::string vardas_;
-    std::string pavarde_;
-    std::vector<int> namuDarbai_;
+    // Studentas realizuoja abstrakcios klases grynaja virtualia funkcija.
+    void spausdinti(std::ostream& out) const override;
 
+private:
+    std::vector<int> namuDarbai_;
     int egzaminas_;
     double galutinisVid_;
     double galutinisMed_;
@@ -52,8 +50,6 @@ private:
 
 // Ivesties formatas: vardas pavarde ND_kiekis ND1 ... NDn egzaminas
 std::istream& operator>>(std::istream& in, Studentas& studentas);
-
-// Studentas isvedamas su pazymiais ir abiem galutiniais rezultatais.
 std::ostream& operator<<(std::ostream& out, const Studentas& studentas);
 
 bool rikiuotiPagalVarda(
