@@ -19,6 +19,7 @@ namespace
             << "2 - Ivesti studentus rankiniu budu\nPasirinkite: ";
 
         int budas;
+
         if (!(std::cin >> budas))
             throw std::runtime_error("Neteisinga ivestis.");
 
@@ -29,6 +30,7 @@ namespace
         else if (budas == 2)
         {
             int n;
+
             std::cout << "Studentu skaicius: ";
 
             if (!(std::cin >> n) || n <= 0)
@@ -39,54 +41,19 @@ namespace
 
             for (int i = 0; i < n; ++i)
             {
-                std::string vardas, pavarde;
+                Studentas s;
 
-                std::cout << "\nVardas ir pavarde: ";
-                if (!(std::cin >> vardas >> pavarde))
-                    throw std::runtime_error("Neteisinga ivestis.");
+                std::cout
+                    << "\nStudento " << i + 1 << " duomenys.\n"
+                    << "Formatas: vardas pavarde ND_kiekis ND1 ... NDn egzaminas\n"
+                    << "Pavyzdys: Jonas Jonaitis 3 8 9 10 7\n"
+                    << "Iveskite: ";
 
-                int kiek;
-                std::cout << "Namu darbu pazymiu skaicius: ";
+                if (!(std::cin >> s))
+                    throw std::runtime_error(
+                        "Neteisingi studento duomenys. Patikrinkite pazymius ir formata.");
 
-                if (!(std::cin >> kiek) || kiek < 0)
-                    throw std::runtime_error("Neteisingas pazymiu skaicius.");
-
-                std::vector<int> nd;
-                nd.reserve(static_cast<std::size_t>(kiek));
-
-                for (int j = 0; j < kiek; ++j)
-                {
-                    int pazymys;
-
-                    do
-                    {
-                        std::cout << "Pazymys (1-10): ";
-
-                        if (!(std::cin >> pazymys))
-                            throw std::runtime_error("Neteisinga ivestis.");
-
-                    } while (pazymys < 1 || pazymys > 10);
-
-                    nd.push_back(pazymys);
-                }
-
-                int egzaminas;
-
-                do
-                {
-                    std::cout << "Egzamino pazymys (1-10): ";
-
-                    if (!(std::cin >> egzaminas))
-                        throw std::runtime_error("Neteisinga ivestis.");
-
-                } while (egzaminas < 1 || egzaminas > 10);
-
-                studentai.emplace_back(
-                    std::move(vardas),
-                    std::move(pavarde),
-                    std::move(nd),
-                    egzaminas
-                );
+                studentai.push_back(std::move(s));
             }
         }
         else
@@ -105,8 +72,7 @@ namespace
 
         std::cout << "\nSkirstyti pagal:\n"
             << "1 - Galutini vidurki\n"
-            << "2 - Galutine mediana\n"
-            << "Pasirinkite: ";
+            << "2 - Galutine mediana\nPasirinkite: ";
 
         if (!(std::cin >> kriterijus) ||
             (kriterijus != 1 && kriterijus != 2))
@@ -120,8 +86,7 @@ namespace
         std::cout << "\nPasirinkite skirstymo strategija:\n"
             << "1 - Kopijuoti i du naujus konteinerius\n"
             << "2 - Kopijuoti vargsiukus ir pasalinti is pradinio\n"
-            << "3 - Optimizuotas skirstymas\n"
-            << "Pasirinkite: ";
+            << "3 - Optimizuotas skirstymas\nPasirinkite: ";
 
         if (!(std::cin >> strategija) ||
             strategija < 1 || strategija > 3)
@@ -137,8 +102,7 @@ namespace
             vargsiukai,
             kietiakiai,
             kriterijus,
-            strategija
-        );
+            strategija);
 
         if (strategija != 1)
             kietiakiai = studentai;
@@ -155,9 +119,10 @@ namespace
 
 int main()
 {
-    std::cout << "========== STUDENTU PROGRAMA v1.1 ==========\n\n"
+    std::cout << "========== STUDENTU PROGRAMA v1.2 ==========\n\n"
         << "1 - Iprastas rezimas\n"
         << "2 - Testavimo rezimas\n"
+        << "3 - Rule of Three ir I/O operatoriu demonstravimas\n"
         << "Pasirinkite rezima: ";
 
     int rezimas;
@@ -176,8 +141,7 @@ int main()
 
             std::cout << "\nPasirinkite konteineri:\n"
                 << "1 - vector\n"
-                << "2 - list\n"
-                << "Pasirinkite: ";
+                << "2 - list\nPasirinkite: ";
 
             if (!(std::cin >> konteineris))
                 throw std::runtime_error("Neteisinga ivestis.");
@@ -193,9 +157,7 @@ int main()
                 iprastasRezymas(studentai);
             }
             else
-            {
                 std::cout << "Tokio pasirinkimo nera.\n";
-            }
         }
         else if (rezimas == 2)
         {
@@ -211,10 +173,12 @@ int main()
 
             testuotiKeliskart(kartai);
         }
-        else
+        else if (rezimas == 3)
         {
-            std::cout << "Tokio pasirinkimo nera.\n";
+            demonstruotiRuleOfThree();
         }
+        else
+            std::cout << "Tokio pasirinkimo nera.\n";
     }
     catch (const std::exception& e)
     {
