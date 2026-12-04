@@ -10,21 +10,17 @@
 #include <utility>
 
 Studentas::Studentas() noexcept
-    : vardas_(), pavarde_(), namuDarbai_(), egzaminas_(0),
+    : Zmogus(), namuDarbai_(), egzaminas_(0),
     galutinisVid_(0.0), galutinisMed_(0.0)
 {
 }
 
 Studentas::Studentas(std::string vardas, std::string pavarde,
     std::vector<int> namuDarbai, int egzaminas)
-    : vardas_(std::move(vardas)), pavarde_(std::move(pavarde)),
+    : Zmogus(std::move(vardas), std::move(pavarde)),
     namuDarbai_(std::move(namuDarbai)), egzaminas_(egzaminas),
     galutinisVid_(0.0), galutinisMed_(0.0)
 {
-    if (vardas_.empty() || pavarde_.empty())
-        throw std::invalid_argument(
-            "Studento vardas ir pavarde negali buti tusti.");
-
     if (egzaminas_ < 1 || egzaminas_ > 10)
         throw std::invalid_argument(
             "Egzamino pazymys turi buti nuo 1 iki 10.");
@@ -39,8 +35,8 @@ Studentas::Studentas(std::string vardas, std::string pavarde,
 
 // Kopijavimo konstruktorius: string ir vector kopijuojami giliai.
 Studentas::Studentas(const Studentas& kitas)
-    : vardas_(kitas.vardas_), pavarde_(kitas.pavarde_),
-    namuDarbai_(kitas.namuDarbai_), egzaminas_(kitas.egzaminas_),
+    : Zmogus(kitas), namuDarbai_(kitas.namuDarbai_),
+    egzaminas_(kitas.egzaminas_),
     galutinisVid_(kitas.galutinisVid_),
     galutinisMed_(kitas.galutinisMed_)
 {
@@ -51,8 +47,7 @@ Studentas& Studentas::operator=(const Studentas& kitas)
 {
     if (this != &kitas)
     {
-        vardas_ = kitas.vardas_;
-        pavarde_ = kitas.pavarde_;
+        Zmogus::operator=(kitas);
         namuDarbai_ = kitas.namuDarbai_;
         egzaminas_ = kitas.egzaminas_;
         galutinisVid_ = kitas.galutinisVid_;
@@ -62,12 +57,11 @@ Studentas& Studentas::operator=(const Studentas& kitas)
     return *this;
 }
 
-// Destruktorius. STL nariai atlaisvina atminti patys.
+// Destruktorius. STL nariai (string ir vector) atlaisvina atminti patys.
 Studentas::~Studentas() = default;
 
 Studentas::Studentas(Studentas&& kitas) noexcept
-    : vardas_(std::move(kitas.vardas_)),
-    pavarde_(std::move(kitas.pavarde_)),
+    : Zmogus(std::move(kitas)),
     namuDarbai_(std::move(kitas.namuDarbai_)),
     egzaminas_(kitas.egzaminas_),
     galutinisVid_(kitas.galutinisVid_),
@@ -79,8 +73,7 @@ Studentas& Studentas::operator=(Studentas&& kitas) noexcept
 {
     if (this != &kitas)
     {
-        vardas_ = std::move(kitas.vardas_);
-        pavarde_ = std::move(kitas.pavarde_);
+        Zmogus::operator=(std::move(kitas));
         namuDarbai_ = std::move(kitas.namuDarbai_);
         egzaminas_ = kitas.egzaminas_;
         galutinisVid_ = kitas.galutinisVid_;
@@ -88,16 +81,6 @@ Studentas& Studentas::operator=(Studentas&& kitas) noexcept
     }
 
     return *this;
-}
-
-const std::string& Studentas::vardas() const noexcept
-{
-    return vardas_;
-}
-
-const std::string& Studentas::pavarde() const noexcept
-{
-    return pavarde_;
 }
 
 const std::vector<int>& Studentas::namuDarbai() const noexcept
@@ -127,7 +110,6 @@ double Studentas::skaiciuotiVidurki(
         return 0.0;
 
     double suma = 0.0;
-
     for (int pazymys : pazymiai)
         suma += pazymys;
 
@@ -144,7 +126,6 @@ double Studentas::skaiciuotiMediana(
     std::sort(kopija.begin(), kopija.end());
 
     const std::size_t vidurys = kopija.size() / 2;
-
     if (kopija.size() % 2 == 1)
         return kopija[vidurys];
 
@@ -219,38 +200,41 @@ std::istream& operator>>(std::istream& in, Studentas& studentas)
     return in;
 }
 
-// Isvedimo operatorius tinka tiek cout, tiek ofstream srautams.
-std::ostream& operator<<(std::ostream& out, const Studentas& studentas)
+// Studentas realizuoja abstrakcios Zmogus klases spausdinimo funkcija.
+void Studentas::spausdinti(std::ostream& out) const
 {
     const std::ios::fmtflags ankstesnesVeliaveles = out.flags();
     const std::streamsize ankstesnisTikslumas = out.precision();
 
-    out << "Vardas: " << studentas.vardas()
-        << " | Pavarde: " << studentas.pavarde()
+    out << "Vardas: " << vardas()
+        << " | Pavarde: " << pavarde()
         << " | ND: ";
 
-    const auto& nd = studentas.namuDarbai();
-
-    if (nd.empty())
+    if (namuDarbai_.empty())
         out << "nera";
     else
     {
-        for (std::size_t i = 0; i < nd.size(); ++i)
+        for (std::size_t i = 0; i < namuDarbai_.size(); ++i)
         {
             if (i != 0)
                 out << ' ';
-            out << nd[i];
+            out << namuDarbai_[i];
         }
     }
 
-    out << " | Egzaminas: " << studentas.egzaminoPazymys()
+    out << " | Egzaminas: " << egzaminoPazymys()
         << " | Galutinis (vid.): " << std::fixed << std::setprecision(2)
-        << studentas.galutinisVidurkis()
-        << " | Galutinis (med.): " << studentas.galutineMediana();
+        << galutinisVidurkis()
+        << " | Galutinis (med.): " << galutineMediana();
 
     out.flags(ankstesnesVeliaveles);
     out.precision(ankstesnisTikslumas);
+}
 
+// Isvesties operatorius tinka tiek cout, tiek ofstream srautams.
+std::ostream& operator<<(std::ostream& out, const Studentas& studentas)
+{
+    studentas.spausdinti(out);
     return out;
 }
 
@@ -258,7 +242,6 @@ bool rikiuotiPagalVarda(const Studentas& a, const Studentas& b)
 {
     if (a.vardas() != b.vardas())
         return a.vardas() < b.vardas();
-
     return a.pavarde() < b.pavarde();
 }
 
@@ -266,14 +249,12 @@ template <typename Container>
 void nuskaityti(const std::string& failas, Container& grupe)
 {
     std::ifstream f(failas);
-
     if (!f)
         throw std::runtime_error("Nepavyko atidaryti failo: " + failas);
 
     grupe.clear();
-
     std::string eilute;
-    std::getline(f, eilute);
+    std::getline(f, eilute); // praleidziama antraste
 
     while (std::getline(f, eilute))
     {
@@ -282,7 +263,6 @@ void nuskaityti(const std::string& failas, Container& grupe)
 
         std::stringstream ss(eilute);
         std::string vardas, pavarde;
-
         if (!(ss >> vardas >> pavarde))
             continue;
 
@@ -297,7 +277,6 @@ void nuskaityti(const std::string& failas, Container& grupe)
                 neteisingas = true;
                 break;
             }
-
             pazymiai.push_back(pazymys);
         }
 
@@ -333,7 +312,6 @@ void issaugoti(
     const Container& grupe)
 {
     std::ofstream f(failas);
-
     if (!f)
         throw std::runtime_error("Nepavyko sukurti failo: " + failas);
 
@@ -342,7 +320,6 @@ void issaugoti(
         << std::setw(15) << "Vardas"
         << std::setw(20) << "Galutinis (Vid.)"
         << std::setw(20) << "Galutinis (Med.)" << '\n';
-
     f << std::string(70, '-') << '\n';
 
     for (const Studentas& s : grupe)
