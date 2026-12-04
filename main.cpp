@@ -19,7 +19,6 @@ namespace
             << "2 - Ivesti studentus rankiniu budu\nPasirinkite: ";
 
         int budas;
-
         if (!(std::cin >> budas))
             throw std::runtime_error("Neteisinga ivestis.");
 
@@ -30,9 +29,7 @@ namespace
         else if (budas == 2)
         {
             int n;
-
             std::cout << "Studentu skaicius: ";
-
             if (!(std::cin >> n) || n <= 0)
             {
                 std::cout << "Neteisingas studentu skaicius.\n";
@@ -42,7 +39,6 @@ namespace
             for (int i = 0; i < n; ++i)
             {
                 Studentas s;
-
                 std::cout
                     << "\nStudento " << i + 1 << " duomenys.\n"
                     << "Formatas: vardas pavarde ND_kiekis ND1 ... NDn egzaminas\n"
@@ -69,7 +65,6 @@ namespace
         }
 
         int kriterijus;
-
         std::cout << "\nSkirstyti pagal:\n"
             << "1 - Galutini vidurki\n"
             << "2 - Galutine mediana\nPasirinkite: ";
@@ -82,27 +77,20 @@ namespace
         }
 
         int strategija;
-
         std::cout << "\nPasirinkite skirstymo strategija:\n"
             << "1 - Kopijuoti i du naujus konteinerius\n"
             << "2 - Kopijuoti vargsiukus ir pasalinti is pradinio\n"
             << "3 - Optimizuotas skirstymas\nPasirinkite: ";
 
-        if (!(std::cin >> strategija) ||
-            strategija < 1 || strategija > 3)
+        if (!(std::cin >> strategija) || strategija < 1 || strategija > 3)
         {
             std::cout << "Tokio pasirinkimo nera.\n";
             return;
         }
 
         Container vargsiukai, kietiakiai;
-
         skirstytiIGrupes(
-            studentai,
-            vargsiukai,
-            kietiakiai,
-            kriterijus,
-            strategija);
+            studentai, vargsiukai, kietiakiai, kriterijus, strategija);
 
         if (strategija != 1)
             kietiakiai = studentai;
@@ -113,20 +101,19 @@ namespace
         std::cout << "\nStudentai suskirstyti.\n"
             << "Vargsiukai: " << vargsiukai.size()
             << "\nKietiakai: " << kietiakiai.size()
-            << "\nRezultatai issaugoti vargsiukai.txt ir kietiakiai.txt\n";
+            << "\nRezultatai issaugoti vargsai.txt ir kietiakai.txt\n";
     }
 }
 
 int main()
 {
-    std::cout << "========== STUDENTU PROGRAMA v1.2 ==========\n\n"
+    std::cout << "========== STUDENTU PROGRAMA v1.5 ==========\n\n"
         << "1 - Iprastas rezimas\n"
         << "2 - Testavimo rezimas\n"
-        << "3 - Rule of Three ir I/O operatoriu demonstravimas\n"
+        << "3 - Abstrakti Zmogus klase, paveldėjimas ir Rule of Three\n"
         << "Pasirinkite rezima: ";
 
     int rezimas;
-
     if (!(std::cin >> rezimas))
     {
         std::cout << "Neteisinga ivestis.\n";
@@ -138,7 +125,6 @@ int main()
         if (rezimas == 1)
         {
             int konteineris;
-
             std::cout << "\nPasirinkite konteineri:\n"
                 << "1 - vector\n"
                 << "2 - list\nPasirinkite: ";
@@ -162,15 +148,12 @@ int main()
         else if (rezimas == 2)
         {
             int kartai;
-
             std::cout << "\nKiek kartu kartoti kiekviena testa? ";
-
             if (!(std::cin >> kartai) || kartai <= 0)
             {
                 std::cout << "Testu skaicius turi buti teigiamas.\n";
                 return 1;
             }
-
             testuotiKeliskart(kartai);
         }
         else if (rezimas == 3)
