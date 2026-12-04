@@ -46,7 +46,6 @@ namespace
         int kriterijus)
     {
         vargsiukai.clear();
-
         for (auto it = grupe.begin(); it != grupe.end();)
         {
             if (galutinis(*it, kriterijus) < 5.0)
@@ -65,14 +64,12 @@ namespace
         int kriterijus)
     {
         vargsiukai.clear();
-
         for (auto it = grupe.begin(); it != grupe.end();)
         {
             if (galutinis(*it, kriterijus) < 5.0)
             {
                 auto dabartinis = it++;
-                vargsiukai.splice(
-                    vargsiukai.end(), grupe, dabartinis);
+                vargsiukai.splice(vargsiukai.end(), grupe, dabartinis);
             }
             else
                 ++it;
@@ -85,24 +82,16 @@ namespace
         int kriterijus)
     {
         vargsiukai.clear();
-
         auto riba = std::stable_partition(
-            grupe.begin(),
-            grupe.end(),
+            grupe.begin(), grupe.end(),
             [kriterijus](const Studentas& s)
             {
                 return galutinis(s, kriterijus) < 5.0;
             });
 
-        vargsiukai.reserve(
-            static_cast<std::size_t>(
-                std::distance(grupe.begin(), riba)));
-
-        std::move(
-            grupe.begin(),
-            riba,
-            std::back_inserter(vargsiukai));
-
+        vargsiukai.reserve(static_cast<std::size_t>(
+            std::distance(grupe.begin(), riba)));
+        std::move(grupe.begin(), riba, std::back_inserter(vargsiukai));
         grupe.erase(grupe.begin(), riba);
     }
 
@@ -112,22 +101,16 @@ namespace
         int kriterijus)
     {
         vargsiukai.clear();
-
         for (auto it = grupe.begin(); it != grupe.end();)
         {
             auto dabartinis = it++;
-
             if (galutinis(*dabartinis, kriterijus) < 5.0)
-                vargsiukai.splice(
-                    vargsiukai.end(), grupe, dabartinis);
+                vargsiukai.splice(vargsiukai.end(), grupe, dabartinis);
         }
     }
 }
 
-// TESTINIU FAILU GENERAVIMAS
-
-void generuotiTestiniusFailus(
-    const std::vector<int>& pasirinktiFailai)
+void generuotiTestiniusFailus(const std::vector<int>& pasirinktiFailai)
 {
     const std::string vardai[] = {
         "Jonas", "Petras", "Ona", "Ieva", "Lukas",
@@ -135,13 +118,12 @@ void generuotiTestiniusFailus(
     };
 
     const std::string pavardes[] = {
-        "Kazlauskas", "Petrauskas", "Jankauskas",
-        "Stankevicius", "Vasiliauskas", "Zukauskas",
-        "Butkus", "Paulauskas", "Urbonas", "Savickas"
+        "Kazlauskas", "Petrauskas", "Jankauskas", "Stankevicius",
+        "Vasiliauskas", "Zukauskas", "Butkus", "Paulauskas",
+        "Urbonas", "Savickas"
     };
 
     std::mt19937 gen(2026);
-
     std::uniform_int_distribution<int> pazymys(1, 10);
     std::uniform_int_distribution<int> indeksas(0, 9);
     std::uniform_int_distribution<int> ndKiekis(5, 10);
@@ -153,12 +135,10 @@ void generuotiTestiniusFailus(
                 "Neteisingas testinio failo pasirinkimas.");
 
         const int n = dydziai[pasirinkimas];
-
         const std::string failoVardas =
             "studentai_" + std::to_string(n) + ".txt";
 
         std::ofstream f(failoVardas);
-
         if (!f)
             throw std::runtime_error(
                 "Nepavyko sugeneruoti failo: " + failoVardas);
@@ -172,19 +152,15 @@ void generuotiTestiniusFailus(
                 << pavardes[indeksas(gen)];
 
             const int kiek = ndKiekis(gen);
-
             for (int j = 0; j < kiek; ++j)
                 f << ' ' << pazymys(gen);
 
             f << ' ' << pazymys(gen) << '\n';
         }
 
-        std::cout << "Sugeneruotas failas: "
-            << failoVardas << '\n';
+        std::cout << "Sugeneruotas failas: " << failoVardas << '\n';
     }
 }
-
-// VECTOR SKIRSTYMAS
 
 void skirstytiIGrupes(
     std::vector<Studentas>& grupe,
@@ -200,19 +176,13 @@ void skirstytiIGrupes(
 
     if (strategija == 1)
         strategija1(grupe, vargsiukai, kietiakiai, kriterijus);
-
     else if (strategija == 2)
         strategija2(grupe, vargsiukai, kriterijus);
-
     else if (strategija == 3)
         strategija3(grupe, vargsiukai, kriterijus);
-
     else
-        throw std::invalid_argument(
-            "Neteisingas strategijos numeris.");
+        throw std::invalid_argument("Neteisingas strategijos numeris.");
 }
-
-// LIST SKIRSTYMAS
 
 void skirstytiIGrupes(
     std::list<Studentas>& grupe,
@@ -228,14 +198,10 @@ void skirstytiIGrupes(
 
     if (strategija == 1)
         strategija1(grupe, vargsiukai, kietiakiai, kriterijus);
-
     else if (strategija == 2)
         strategija2(grupe, vargsiukai, kriterijus);
-
     else if (strategija == 3)
         strategija3(grupe, vargsiukai, kriterijus);
-
     else
-        throw std::invalid_argument(
-            "Neteisingas strategijos numeris.");
+        throw std::invalid_argument("Neteisingas strategijos numeris.");
 }
