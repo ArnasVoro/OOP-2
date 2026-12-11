@@ -239,6 +239,46 @@ Naudojamos efektyvesnės konteinerių operacijos ir STL algoritmai, siekiant sum
 
 
 
+## v1.1
+
+Šioje versijoje pagrindinis dėmesys buvo skirtas programos optimizavimui, `struct` ir `class` palyginimui bei našumo tyrimams.
+
+### Atlikti pakeitimai
+
+- `struct` realizacija pakeista į `class Studentas`.
+- Sukurti reikalingi konstruktoriai ir destruktorius.
+- Atliktas `struct` ir `class` spartos palyginimas naudojant `vector` konteinerį.
+- Išbandytos skirtingos studentų skirstymo strategijos.
+- Atlikti našumo bandymai su 100 000 ir 1 000 000 studentų failais.
+- Palyginti skirtingi kompiliatoriaus optimizavimo lygiai: `O1`, `O2` ir `O3`.
+- Išmatuotas programos veikimo laikas ir vykdomojo `.exe` failo dydis.
+- Tyrimų rezultatai pateikti README lentelėse.
+
+### Rezultatai
+
+Atlikti eksperimentai leido palyginti `struct` ir `class` realizacijų našumą bei įvertinti skirtingų optimizavimo lygių įtaką programos veikimo laikui.
+
+---
+
+## v1.2
+
+Šioje versijoje pagrindinis dėmesys buvo skirtas `Studentas` klasės atminties valdymui, kopijavimo operacijoms ir įvesties bei išvesties operatorių perkrovimui.
+
+### Atlikti pakeitimai
+
+- Realizuota **Rule of Three** taisyklė:
+  - Destruktorius `~Studentas()`.
+  - Kopijavimo konstruktorius `Studentas(const Studentas&)`.
+  - Kopijavimo priskyrimo operatorius `operator=()`.
+- Perkrautas įvesties operatorius `operator>>()`.
+- Perkrautas išvesties operatorius `operator<<()`.
+- Patobulintas studentų duomenų nuskaitymas ir išvedimas.
+- Išsaugotas ankstesnių versijų funkcionalumas.
+
+### Rezultatai
+
+Patobulintas `Studentas` klasės objektų kopijavimas ir valdymas. Perkrauti įvesties bei išvesties operatoriai supaprastino darbą su studentų duomenimis, leidžiant juos patogiau nuskaityti ir išvesti naudojant srautus.
+
 
 
 
