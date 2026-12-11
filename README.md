@@ -271,3 +271,250 @@ Naudojamos efektyvesnės konteinerių operacijos ir STL algoritmai, siekiant sum
 
 
 
+
+
+
+
+
+
+
+# Studentų programa – v1.5
+
+## Apie projektą
+
+Tai v1.2 studentų rezultatų programos tęsinys. v1.5 versijoje išlaikyta ankstesnė veikimo logika: `vector` ir `list` konteineriai, trys studentų skirstymo strategijos, automatinis testinių failų generavimas, skirstymo spartos matavimai, `struct` ir `class` palyginimas, STL algoritmų palyginimas, Rule of Three ir įvesties bei išvesties operatoriai.
+
+Pagrindiniai v1.5 pakeitimai aprašyti žemiau. Išlaikyti v1.2 realizuoti kopijavimo konstruktoriai, kopijavimo priskyrimo operatoriai ir destruktoriai.
+
+## Projekto failai
+
+| Failas | Paskirtis |
+|---|---|
+| `main.cpp` | Pagrindinis meniu, įprastas režimas ir demonstravimo paleidimas |
+| `Zmogus.h` | Bazinės klasės `Zmogus` deklaracija |
+| `Zmogus.cpp` | Bazinės klasės realizacija |
+| `Studentas.h` | `Studentas` klasės deklaracija, Rule of Three ir operatorių prototipai |
+| `Studentas.cpp` | `Studentas` konstruktorių, destruktoriaus, priskyrimo, spausdinimo bei `>>` ir `<<` realizacija |
+| `Failai.h` | Failų generavimo ir studentų skirstymo funkcijų deklaracijos |
+| `Failai.cpp` | Testinių failų generavimas ir trys skirstymo strategijos |
+| `Testavimas.h` | Testavimo funkcijų deklaracijos |
+| `Testavimas.cpp` | Spartos testai, `struct` ir `class` palyginimas, STL algoritmų testai bei Rule of Three demonstravimas |
+
+## Rule of Three
+
+Rule of Three principas teigia, kad jeigu klasei reikia paties realizuoto vieno iš šių trijų specialiųjų metodų, dažniausiai reikia realizuoti visus tris:
+
+| Metodas | Realizacija | Paskirtis |
+|---|---|---|
+| Kopijavimo konstruktorius `Studentas(const Studentas&)` | `Studentas.cpp` | Sukuria naują objektą nukopijuodamas kito studento duomenis |
+| Kopijavimo priskyrimo operatorius `operator=(const Studentas&)` | `Studentas.cpp` | Nukopijuoja duomenis į jau egzistuojantį objektą; tikrinamas savęs priskyrimas |
+| Destruktorius `~Studentas()` | `Studentas.cpp` | Užbaigia objekto gyvavimo laiką; `string` ir `vector` nariai atlaisvina savo resursus automatiškai |
+
+Klasėje papildomai realizuoti perkėlimo konstruktorius ir perkėlimo priskyrimo operatorius (`move`), kad būtų galima efektyviau perkelti objektus, kai tai leidžia C++.
+
+### Kopijavimo konstruktorius
+
+Kopijavimo konstruktorius pirmiausia nukopijuoja bazinės `Zmogus` dalies vardą ir pavardę, o tada – `Studentas` klasės namų darbų pažymius, egzamino pažymį ir abu galutinius rezultatus. `std::string` ir `std::vector` kopijavimas sukuria nepriklausomas reikšmių kopijas.
+
+### Kopijavimo priskyrimo operatorius
+
+Prieš kopijuodamas patikrina `this != &kitas`, kad būtų saugus savęs priskyrimo atvejis. Grąžina `*this`, todėl galimas priskyrimų grandinimas.
+
+### Destruktorius
+
+Destruktorius apibrėžtas `Studentas.cpp`. Kadangi klasė naudoja standartinius `std::string` ir `std::vector` narius, jų atminties valdymą atlieka patys standartinės bibliotekos objektai. Destruktorius iškviečiamas automatiškai, kai objektas išeina iš savo veikimo srities.
+
+## Įvesties ir išvesties operatoriai
+
+### Įvesties operatorius `operator>>`
+
+Operatorius skaito tokia tvarka:
+
+`vardas pavarde ND_kiekis ND1 ... NDn egzaminas`
+
+Pavyzdys:
+
+```text
+Jonas Jonaitis 3 8 9 10 7
+```
+
+Čia studento vardas yra `Jonas`, pavardė `Jonaitis`, namų darbų pažymių kiekis – 3, pažymiai – 8, 9 ir 10, o egzamino pažymys – 7. Galima nurodyti ir nulį namų darbų pažymių: `Jonas Jonaitis 0 7`.
+
+Operatorius tikrina pažymių kiekį ir tai, ar pažymiai yra intervale nuo 1 iki 10. Netinkamos įvesties atveju nustatoma srauto klaidos būsena (`failbit`). Laikinas objektas sukuriamas tik po duomenų patikrinimo, todėl neteisinga įvestis neperrašo turimo studento objekto.
+
+### Išvesties operatorius `operator<<`
+
+Operatorius pateikia vardą, pavardę, namų darbų pažymius, egzamino pažymį, galutinį vidurkį ir galutinę medianą. Jis veikia su skirtingais išvesties srautais:
+
+- `std::cout << studentas;` – išveda studentą į ekraną.
+- `std::ofstream failas(...); failas << studentas;` – išveda studentą į tekstinį failą.
+
+Operatorius atkuria ankstesnes srauto formatavimo vėliavėles ir tikslumą, kad nepakeistų iškvietėjo srauto nustatymų.
+
+## Duomenų įvedimas
+
+| Būdas | Kaip veikia |
+|---|---|
+| Rankinis įvedimas | Įprastame režime pasirenkamas studentų skaičius. Kiekvienam studentui duomenys įvedami per `operator>>` nurodytu formatu. |
+| Automatinis generavimas | Testavimo režimas pagal pasirinktus dydžius sugeneruoja failus su 1 000, 10 000, 100 000, 1 000 000 arba 10 000 000 studentų. |
+| Įvedimas iš failo | Įprastame režime galima pasirinkti `kursiokai.txt`; testavimo režimas perskaito automatiškai sugeneruotus `studentai_N.txt` failus. |
+
+Pastaba: įprasto režimo failų skaitymo funkcija išlaiko v1.1 failo formatą – pirmoji eilutė laikoma antrašte, o paskutinis eilutėje esantis pažymys laikomas egzamino pažymiu.
+
+## Duomenų išvedimas
+
+| Būdas | Kaip veikia |
+|---|---|
+| Į ekraną | `operator<<` išveda studento visus duomenis. Demonstravimo režimas parodo originalų, nukopijuotą ir priskirtą objektus. |
+| Į failą | Demonstravimo režimas naudoja `operator<<` su `std::ofstream` ir sukuria `studento_operatoriu_rezultatas.txt`. Įprastas skirstymo režimas išsaugo grupes į `vargsiukai.txt` ir `kietiakiai.txt`. |
+
+## Programos režimai
+
+| Meniu pasirinkimas | Režimas | Veiksmai |
+|---|---|---|
+| 1 | Įprastas režimas | Pasirenkamas `vector` arba `list`, duomenys įvedami rankiniu būdu arba nuskaitomi iš `kursiokai.txt`, pasirenkamas kriterijus ir skirstymo strategija |
+| 2 | Testavimo režimas | Pasirenkamas testų kartojimų skaičius, testiniai failai, kriterijus ir konteineris; matuojamas strategijų bei algoritmų veikimo laikas; rezultatai įrašomi į `v1_5_rezultatai.csv` ir `v1_5_vector_algoritmai.csv` |
+| 3 | Rule of Three ir I/O demonstravimas | Parodomas kopijavimas, priskyrimas ir išvedimas į ekraną bei failą |
+
+## Kompiliavimas
+
+Naudojant `g++` ir C++17:
+
+```bash
+g++ -std=c++17 -O2 -Wall -Wextra -pedantic main.cpp Zmogus.cpp Studentas.cpp Failai.cpp Testavimas.cpp -o studentu_programa
+```
+
+Paleidimas Linux / macOS:
+
+```bash
+./studentu_programa
+```
+
+Windows (MinGW):
+
+```bash
+g++ -std=c++17 -O2 -Wall -Wextra -pedantic main.cpp Zmogus.cpp Studentas.cpp Failai.cpp Testavimas.cpp -o studentu_programa.exe
+studentu_programa.exe
+```
+
+## Testavimo pavyzdžiai
+
+### Rule of Three ir operatorių demonstravimas
+
+Pasirinkite meniu `3`, tada įveskite:
+
+```text
+Jonas Jonaitis 3 8 9 10 7
+```
+
+Programa parodys, kad `Zmogus` yra abstrakti klasė, pademonstruos `Zmogus*` rodyklę į `Studentas` objektą, originalų objektą, kopiją ir priskirtą objektą. Taip pat bus sukurtas `studento_operatoriu_rezultatas.txt`.
+
+### Įprastas rankinis įvedimas
+
+Pasirinkite `1` (įprastas režimas), `1` (`vector`), `2` (rankinis įvedimas), įveskite studentų kiekį ir kiekvieno studento eilutę pagal `operator>>` formatą.
+
+### Automatiniai testiniai failai
+
+Pasirinkite `2` (testavimo režimas), nurodykite kartojimų skaičių, pasirinkite failus ir konteinerį. Pasirinkti testiniai failai sugeneruojami automatiškai prieš pradedant matavimus.
+
+## Terminalo išvesties iliustracijos
+
+Šiame kataloge pateiktos pagal realių programos paleidimų terminalo išvestį paruoštos iliustracijos. Galutiniam atsiskaitymui rekomenduojama jas papildyti arba pakeisti tikromis savo kompiuterio ekrano nuotraukomis. Pateiktos iliustracijos:
+
+1. `screenshots/rule-of-three.png` – v1.5 abstrakčios `Zmogus` klasės, paveldėjimo, polimorfizmo, kopijavimo ir priskyrimo demonstravimas.
+
+![Rule of Three demonstravimas](screenshots/rule-of-three.png)
+
+2. `screenshots/manual-input.png` – studentų įvedimas rankiniu būdu ir grupių išsaugojimas.
+
+![Rankinis įvedimas](screenshots/manual-input.png)
+
+3. `screenshots/testing-mode.png` – automatiškai sugeneruoto 1 000 studentų failo testavimo rezultatai.
+
+![Testavimo režimas](screenshots/testing-mode.png)
+
+4. `screenshots/output-file.png` – `studento_operatoriu_rezultatas.txt` turinys.
+
+![Išvestis į failą](screenshots/output-file.png)
+
+> Iliustracijos laikomos `screenshots/` kataloge; README nuorodos naudoja šiuos failų pavadinimus.
+
+## Svarbi pastaba dėl versijų
+
+Ši realizacija yra v1.5 versija, sukurta atnaujinant v1.2 kodo pagrindą. Git šakos sukūrimas, bent 5 sinchronizavimai (`commit` ir `push`) bei GitHub v1.5 Release sukūrimas atliekami tavo GitHub repozitorijoje. Šie veiksmai nėra automatiškai atliekami šiame archyve.
+
+## Įdiegimas ir kompiliavimas su CMake
+
+Reikalinga CMake 3.16 arba naujesnė versija ir C++17 palaikantis kompiliatorius (pvz., GCC, Clang arba MSVC).
+
+Linux / macOS:
+
+```bash
+cmake -S . -B build -DBUILD_TESTING=OFF
+cmake --build build --config Release
+./build/studentu_programa
+```
+
+Windows (PowerShell, Visual Studio generatorius):
+
+```powershell
+cmake -S . -B build -DBUILD_TESTING=OFF
+cmake --build build --config Release
+.\build\Release\studentu_programa.exe
+```
+
+## Unit testai (GoogleTest)
+
+Projektui paruošti GoogleTest unit testai kataloge `tests/`. Jie tikrina vidurkio ir medianos skaičiavimą, tuščio pažymių sąrašo atvejį, galutinio pažymio formulę, netinkamų pažymių atmetimą, kopijavimo konstruktorių, išvesties operatorių ir tai, kad `Zmogus` yra abstrakti klasė.
+
+GoogleTest turi būti įdiegtas sistemoje arba CMake jį atsisiųs iš oficialaus GoogleTest GitHub leidimo (tam reikalingas interneto ryšys):
+
+```bash
+cmake -S . -B build -DBUILD_TESTING=ON
+cmake --build build --config Release
+ctest --test-dir build --output-on-failure
+```
+
+Jeigu GoogleTest jau įdiegtas sistemoje, CMake pirmiausia bandys jį rasti lokaliai.
+
+## Doxygen dokumentacija
+
+Reikalingas įdiegtas Doxygen. Projekto šakniniame kataloge vykdykite:
+
+```bash
+doxygen Doxyfile
+```
+
+HTML dokumentacija bus sukurta kataloge `doxygen/html/`. Atidarykite `doxygen/html/index.html` naršyklėje. Sugeneruotą `doxygen/html/` katalogą įkelkite į GitHub kartu su šaltinio kodu.
+
+## Rezultatų komentarai
+
+Testavimo režimas įrašo matavimus į CSV failus `v1_5_rezultatai.csv` ir `v1_5_vector_algoritmai.csv`. Skirtingų kompiuterių rezultatai gali skirtis dėl procesoriaus, operatyviosios atminties, kompiliatoriaus optimizacijų ir foninių procesų. Todėl README rezultatų lentelę reikia užpildyti savo kompiuteryje gautais CSV duomenimis; iš anksto neišgalvoti skaičiai nepateikiami.
+
+## Unit testai
+
+Projekte yra 98 GoogleTest testai, suskirstyti į tris failus:
+
+- `tests/test_studentas.cpp` – konstruktoriai, pažymių validacija, vidurkis, mediana, galutiniai pažymiai, kopijavimas, perkėlimas, įvesties / išvesties operatoriai ir rikiavimas.
+- `tests/test_failai.cpp` – failų nuskaitymas ir išsaugojimas su `std::vector` bei `std::list`, netaisyklingų eilučių apdorojimas ir apvalus įrašymo / nuskaitymo testas.
+- `tests/test_grupes.cpp` – studentų skirstymas į grupes, abu kriterijai, trys strategijos, `vector` ir `list` atvejai bei netinkamų parametrų patikra.
+
+Testams įjungti ir paleisti:
+
+```bash
+cmake -S . -B build -DBUILD_TESTING=ON
+cmake --build build
+ctest --test-dir build --output-on-failure
+```
+
+Jei GoogleTest nėra įdiegtas sistemoje, CMake konfigūracija bando jį atsisiųsti per `FetchContent`.
+
+
+## Paveldėjimas
+
+Paveldėjimo struktūros paaiškinimą rasite [PAVELDEJIMAS.md](PAVELDEJIMAS.md), o schemą – [paveldejimo_diagrama.svg](paveldejimo_diagrama.svg).
+
+
+
+
+
