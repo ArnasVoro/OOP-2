@@ -1,0 +1,1 @@
+window.searchData=[{'name': 'Zmogus', 'url': 'zmogus.html'}, {'name': 'Studentas', 'url': 'studentas.html'}, {'name': 'Failai', 'url': 'failai.html'}, {'name': 'Testavimas', 'url': 'testavimas.html'}];

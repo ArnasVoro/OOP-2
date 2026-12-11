@@ -1,0 +1,163 @@
+<!doctype html><html lang="lt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Šaltinio kodas: tests/test_studentas.cpp</title><link rel="stylesheet" href="doxygen.css"><script src="search.js" defer></script></head><body><header>Studentų projektas <small> · Doxygen dokumentacija v1.5</small></header><nav><a href="index.html">Pradžia</a><a href="annotated.html">Klasės</a><a href="files.html">Failai</a><a href="hierarchy.html">Paveldėjimas</a></nav><main class="wrap"><h1>tests/test_studentas.cpp</h1><p><a href="files.html">Grįžti į failų sąrašą</a></p><pre class="code">#include &quot;Studentas.h&quot;
+
+#include &lt;gtest/gtest.h&gt;
+#include &lt;sstream&gt;
+#include &lt;stdexcept&gt;
+#include &lt;type_traits&gt;
+#include &lt;utility&gt;
+#include &lt;vector&gt;
+
+// 1–8: konstruktoriai ir duomenys
+TEST(StudentasKonstruktorius, NumatytasisSukuriaTusciaStudenta)
+{
+    Studentas s;
+    EXPECT_TRUE(s.vardas().empty());
+    EXPECT_TRUE(s.pavarde().empty());
+    EXPECT_TRUE(s.namuDarbai().empty());
+    EXPECT_EQ(s.egzaminoPazymys(), 0);
+    EXPECT_DOUBLE_EQ(s.galutinisVidurkis(), 0.0);
+    EXPECT_DOUBLE_EQ(s.galutineMediana(), 0.0);
+}
+TEST(StudentasKonstruktorius, NustatoVardaPavardeIrEgzamina)
+{
+    Studentas s(&quot;Jonas&quot;, &quot;Jonaitis&quot;, {8, 9}, 10);
+    EXPECT_EQ(s.vardas(), &quot;Jonas&quot;); EXPECT_EQ(s.pavarde(), &quot;Jonaitis&quot;);
+    EXPECT_EQ(s.egzaminoPazymys(), 10);
+}
+TEST(StudentasKonstruktorius, PriimaVienoNDPazymi)
+{ Studentas s(&quot;A&quot;, &quot;B&quot;, {7}, 8); EXPECT_EQ(s.namuDarbai().size(), 1u); }
+TEST(StudentasKonstruktorius, PriimaDaugNDPazymiu)
+{ Studentas s(&quot;A&quot;, &quot;B&quot;, std::vector&lt;int&gt;(100, 8), 9); EXPECT_EQ(s.namuDarbai().size(), 100u); }
+TEST(StudentasKonstruktorius, PriimaMinimaliusPazymius)
+{ Studentas s(&quot;A&quot;, &quot;B&quot;, {1, 1}, 1); EXPECT_EQ(s.egzaminoPazymys(), 1); }
+TEST(StudentasKonstruktorius, PriimaMaksimaliusPazymius)
+{ Studentas s(&quot;A&quot;, &quot;B&quot;, {10, 10}, 10); EXPECT_EQ(s.egzaminoPazymys(), 10); }
+TEST(StudentasKonstruktorius, AtmetaEgzaminoPazymiNuli)
+{ EXPECT_THROW((Studentas(&quot;A&quot;, &quot;B&quot;, {8}, 0)), std::invalid_argument); }
+TEST(StudentasKonstruktorius, AtmetaEgzaminoPazymiViršDešimt)
+{ EXPECT_THROW((Studentas(&quot;A&quot;, &quot;B&quot;, {8}, 11)), std::invalid_argument); }
+TEST(StudentasKonstruktorius, AtmetaNDPazymiNuli)
+{ EXPECT_THROW((Studentas(&quot;A&quot;, &quot;B&quot;, {0}, 8)), std::invalid_argument); }
+TEST(StudentasKonstruktorius, AtmetaNDPazymiViršDešimt)
+{ EXPECT_THROW((Studentas(&quot;A&quot;, &quot;B&quot;, {11}, 8)), std::invalid_argument); }
+TEST(StudentasKonstruktorius, AtmetaNetinkamaNDReiksmeSaraselioViduryje)
+{ EXPECT_THROW((Studentas(&quot;A&quot;, &quot;B&quot;, {8, 5, -1, 9}, 8)), std::invalid_argument); }
+
+// 12–25: vidurkio ir medianos skaičiavimas
+TEST(StudentasMatematika, VidurkisTusciamSarasuiLygusNuliui)
+{ EXPECT_DOUBLE_EQ(Studentas::skaiciuotiVidurki({}), 0.0); }
+TEST(StudentasMatematika, VidurkisVienamPazymiui)
+{ EXPECT_DOUBLE_EQ(Studentas::skaiciuotiVidurki({7}), 7.0); }
+TEST(StudentasMatematika, VidurkisTrimsPazymiams)
+{ EXPECT_DOUBLE_EQ(Studentas::skaiciuotiVidurki({8, 9, 10}), 9.0); }
+TEST(StudentasMatematika, VidurkisSuVienodaisPazymiais)
+{ EXPECT_DOUBLE_EQ(Studentas::skaiciuotiVidurki({6, 6, 6, 6}), 6.0); }
+TEST(StudentasMatematika, VidurkisSuMinimaliomisReiksmemis)
+{ EXPECT_DOUBLE_EQ(Studentas::skaiciuotiVidurki({1, 1, 1}), 1.0); }
+TEST(StudentasMatematika, VidurkisSuMaksimaliomisReiksmemis)
+{ EXPECT_DOUBLE_EQ(Studentas::skaiciuotiVidurki({10, 10, 10}), 10.0); }
+TEST(StudentasMatematika, VidurkisSuKraštinemisReiksmemis)
+{ EXPECT_DOUBLE_EQ(Studentas::skaiciuotiVidurki({1, 10}), 5.5); }
+TEST(StudentasMatematika, VidurkisNepriklausoNuoPazymiuTvarkos)
+{ EXPECT_DOUBLE_EQ(Studentas::skaiciuotiVidurki({2, 8, 4}), Studentas::skaiciuotiVidurki({8, 4, 2})); }
+TEST(StudentasMatematika, MedianaTusciamSarasuiLygusNuliui)
+{ EXPECT_DOUBLE_EQ(Studentas::skaiciuotiMediana({}), 0.0); }
+TEST(StudentasMatematika, MedianaVienamPazymiui)
+{ EXPECT_DOUBLE_EQ(Studentas::skaiciuotiMediana({7}), 7.0); }
+TEST(StudentasMatematika, MedianaNelyginiamKiekiui)
+{ EXPECT_DOUBLE_EQ(Studentas::skaiciuotiMediana({9, 1, 5}), 5.0); }
+TEST(StudentasMatematika, MedianaLyginiamKiekiui)
+{ EXPECT_DOUBLE_EQ(Studentas::skaiciuotiMediana({10, 4, 8, 6}), 7.0); }
+TEST(StudentasMatematika, MedianaKaiVidurinesReiksmesVienodos)
+{ EXPECT_DOUBLE_EQ(Studentas::skaiciuotiMediana({5, 1, 5, 9}), 5.0); }
+TEST(StudentasMatematika, MedianaNepriklausoNuoPazymiuTvarkos)
+{ EXPECT_DOUBLE_EQ(Studentas::skaiciuotiMediana({10, 2, 6}), Studentas::skaiciuotiMediana({6, 10, 2})); }
+TEST(StudentasMatematika, MedianaNepakeiciaPradinioVektoriaus)
+{
+    const std::vector&lt;int&gt; paz{9, 1, 5};
+    (void)Studentas::skaiciuotiMediana(paz);
+    EXPECT_EQ(paz, (std::vector&lt;int&gt;{9, 1, 5}));
+}
+
+// 26–35: galutiniai pažymiai
+TEST(StudentasGalutinis, VidurkioFormule)
+{ Studentas s(&quot;A&quot;, &quot;B&quot;, {8, 10}, 9); EXPECT_DOUBLE_EQ(s.galutinisVidurkis(), 9.0); }
+TEST(StudentasGalutinis, MedianosFormule)
+{ Studentas s(&quot;A&quot;, &quot;B&quot;, {8, 10}, 9); EXPECT_DOUBLE_EQ(s.galutineMediana(), 9.0); }
+TEST(StudentasGalutinis, VidurkioGalutinisSuVienuND)
+{ Studentas s(&quot;A&quot;, &quot;B&quot;, {10}, 5); EXPECT_DOUBLE_EQ(s.galutinisVidurkis(), 7.0); }
+TEST(StudentasGalutinis, MedianosGalutinisSuVienuND)
+{ Studentas s(&quot;A&quot;, &quot;B&quot;, {10}, 5); EXPECT_DOUBLE_EQ(s.galutineMediana(), 7.0); }
+TEST(StudentasGalutinis, VidurkioGalutinisSuMinimaliuEgzaminu)
+{ Studentas s(&quot;A&quot;, &quot;B&quot;, {10}, 1); EXPECT_DOUBLE_EQ(s.galutinisVidurkis(), 4.6); }
+TEST(StudentasGalutinis, VidurkioGalutinisSuMaksimaliuEgzaminu)
+{ Studentas s(&quot;A&quot;, &quot;B&quot;, {1}, 10); EXPECT_DOUBLE_EQ(s.galutinisVidurkis(), 6.4); }
+TEST(StudentasGalutinis, TusciasNDDuodaEgzaminoSvori)
+{ Studentas s(&quot;A&quot;, &quot;B&quot;, {}, 10); EXPECT_DOUBLE_EQ(s.galutinisVidurkis(), 6.0); }
+TEST(StudentasGalutinis, TusciasNDMedianosGalutinis)
+{ Studentas s(&quot;A&quot;, &quot;B&quot;, {}, 10); EXPECT_DOUBLE_EQ(s.galutineMediana(), 6.0); }
+TEST(StudentasGalutinis, VisiMaksimalusPazymiaiDuodaDesimt)
+{ Studentas s(&quot;A&quot;, &quot;B&quot;, {10, 10, 10}, 10); EXPECT_DOUBLE_EQ(s.galutinisVidurkis(), 10.0); }
+TEST(StudentasGalutinis, VisiMinimalusPazymiaiDuodaViena)
+{ Studentas s(&quot;A&quot;, &quot;B&quot;, {1, 1, 1}, 1); EXPECT_DOUBLE_EQ(s.galutinisVidurkis(), 1.0); }
+
+// 36–47: kopijavimas ir perkėlimas
+TEST(StudentasKopijavimas, KopijavimoKonstruktoriusNukopijuojaVarda)
+{ Studentas a(&quot;Jonas&quot;, &quot;Jonaitis&quot;, {7, 9}, 8); Studentas b(a); EXPECT_EQ(b.vardas(), &quot;Jonas&quot;); }
+TEST(StudentasKopijavimas, KopijavimoKonstruktoriusNukopijuojaPavarde)
+{ Studentas a(&quot;Jonas&quot;, &quot;Jonaitis&quot;, {7, 9}, 8); Studentas b(a); EXPECT_EQ(b.pavarde(), &quot;Jonaitis&quot;); }
+TEST(StudentasKopijavimas, KopijavimoKonstruktoriusNukopijuojaND)
+{ Studentas a(&quot;Jonas&quot;, &quot;Jonaitis&quot;, {7, 9}, 8); Studentas b(a); EXPECT_EQ(b.namuDarbai(), (std::vector&lt;int&gt;{7, 9})); }
+TEST(StudentasKopijavimas, KopijavimoKonstruktoriusNukopijuojaEgzamina)
+{ Studentas a(&quot;Jonas&quot;, &quot;Jonaitis&quot;, {7, 9}, 8); Studentas b(a); EXPECT_EQ(b.egzaminoPazymys(), 8); }
+TEST(StudentasKopijavimas, KopijavimoKonstruktoriusNukopijuojaGalutini)
+{ Studentas a(&quot;Jonas&quot;, &quot;Jonaitis&quot;, {7, 9}, 8); Studentas b(a); EXPECT_DOUBLE_EQ(b.galutinisVidurkis(), a.galutinisVidurkis()); }
+TEST(StudentasKopijavimas, PriskyrimasNukopijuojaDuomenis)
+{ Studentas a(&quot;Jonas&quot;, &quot;Jonaitis&quot;, {7, 9}, 8), b; b = a; EXPECT_EQ(b.namuDarbai(), a.namuDarbai()); }
+TEST(StudentasKopijavimas, PriskyrimasSauPats)
+{ Studentas a(&quot;Jonas&quot;, &quot;Jonaitis&quot;, {7, 9}, 8); a = a; EXPECT_EQ(a.vardas(), &quot;Jonas&quot;); EXPECT_EQ(a.egzaminoPazymys(), 8); }
+TEST(StudentasPerkelimas, PerkelimoKonstruktoriusPerkeliaDuomenis)
+{ Studentas a(&quot;Jonas&quot;, &quot;Jonaitis&quot;, {7, 9}, 8); Studentas b(std::move(a)); EXPECT_EQ(b.vardas(), &quot;Jonas&quot;); EXPECT_EQ(b.namuDarbai().size(), 2u); }
+TEST(StudentasPerkelimas, PerkelimoPriskyrimasPerkeliaDuomenis)
+{ Studentas a(&quot;Jonas&quot;, &quot;Jonaitis&quot;, {7, 9}, 8), b; b = std::move(a); EXPECT_EQ(b.pavarde(), &quot;Jonaitis&quot;); }
+TEST(StudentasPerkelimas, PerkelimoPriskyrimasSauPats)
+{ Studentas a(&quot;Jonas&quot;, &quot;Jonaitis&quot;, {7}, 8); a = std::move(a); EXPECT_EQ(a.vardas(), &quot;Jonas&quot;); }
+TEST(StudentasTipai, ZmogusYraAbstraktiKlase)
+{ EXPECT_TRUE((std::is_abstract&lt;Zmogus&gt;::value)); }
+TEST(StudentasTipai, StudentasYraZmogausIsvestineKlase)
+{ EXPECT_TRUE((std::is_base_of&lt;Zmogus, Studentas&gt;::value)); }
+
+// 48–56: įvestis, išvestis, rikiavimas
+TEST(StudentasIvestis, TeisingaiNuskaitoIrasa)
+{
+    Studentas s; std::istringstream in(&quot;Jonas Jonaitis 3 8 9 10 7&quot;);
+    ASSERT_TRUE(static_cast&lt;bool&gt;(in &gt;&gt; s)); EXPECT_EQ(s.vardas(), &quot;Jonas&quot;);
+    EXPECT_EQ(s.namuDarbai(), (std::vector&lt;int&gt;{8, 9, 10})); EXPECT_EQ(s.egzaminoPazymys(), 7);
+}
+TEST(StudentasIvestis, AtmetaNeigiamaNDPazymiuKieki)
+{ Studentas s; std::istringstream in(&quot;Jonas Jonaitis -1 8&quot;); EXPECT_FALSE(static_cast&lt;bool&gt;(in &gt;&gt; s)); }
+TEST(StudentasIvestis, AtmetaPerDideliNDPazymiuKieki)
+{ Studentas s; std::istringstream in(&quot;Jonas Jonaitis 10001 8&quot;); EXPECT_FALSE(static_cast&lt;bool&gt;(in &gt;&gt; s)); }
+TEST(StudentasIvestis, AtmetaNetinkamaNDPazymi)
+{ Studentas s; std::istringstream in(&quot;Jonas Jonaitis 2 8 11 7&quot;); EXPECT_FALSE(static_cast&lt;bool&gt;(in &gt;&gt; s)); }
+TEST(StudentasIvestis, AtmetaNetinkamaEgzaminoPazymi)
+{ Studentas s; std::istringstream in(&quot;Jonas Jonaitis 1 8 0&quot;); EXPECT_FALSE(static_cast&lt;bool&gt;(in &gt;&gt; s)); }
+TEST(StudentasIvestis, AtmetaTrukstamaEgzaminoPazymi)
+{ Studentas s; std::istringstream in(&quot;Jonas Jonaitis 1 8&quot;); EXPECT_FALSE(static_cast&lt;bool&gt;(in &gt;&gt; s)); }
+TEST(StudentasIvestis, AtmetaTrukstamaNDPazymi)
+{ Studentas s; std::istringstream in(&quot;Jonas Jonaitis 2 8&quot;); EXPECT_FALSE(static_cast&lt;bool&gt;(in &gt;&gt; s)); }
+TEST(StudentasIvestis, AtmetaTusciaSrauta)
+{ Studentas s; std::istringstream in(&quot;&quot;); EXPECT_FALSE(static_cast&lt;bool&gt;(in &gt;&gt; s)); }
+TEST(StudentasIsvestis, IsvedaVardaIrPavarde)
+{ Studentas s(&quot;Jonas&quot;, &quot;Jonaitis&quot;, {8}, 9); std::ostringstream out; out &lt;&lt; s; EXPECT_NE(out.str().find(&quot;Jonas&quot;), std::string::npos); EXPECT_NE(out.str().find(&quot;Jonaitis&quot;), std::string::npos); }
+TEST(StudentasIsvestis, IsvedaEgzaminoPazymi)
+{ Studentas s(&quot;Jonas&quot;, &quot;Jonaitis&quot;, {8}, 9); std::ostringstream out; out &lt;&lt; s; EXPECT_NE(out.str().find(&quot;9&quot;), std::string::npos); }
+TEST(StudentasIsvestis, TusciusNDAtvaizduojaKaipNera)
+{ Studentas s(&quot;Jonas&quot;, &quot;Jonaitis&quot;, {}, 9); std::ostringstream out; out &lt;&lt; s; EXPECT_NE(out.str().find(&quot;nera&quot;), std::string::npos); }
+TEST(StudentasRikiavimas, RikiuojaPagalVarda)
+{ Studentas a(&quot;Antanas&quot;, &quot;Z&quot;, {8}, 8), b(&quot;Jonas&quot;, &quot;A&quot;, {8}, 8); EXPECT_TRUE(rikiuotiPagalVarda(a, b)); }
+TEST(StudentasRikiavimas, VienodiVardaiRikiuojamiPagalPavarde)
+{ Studentas a(&quot;Jonas&quot;, &quot;A&quot;, {8}, 8), b(&quot;Jonas&quot;, &quot;B&quot;, {8}, 8); EXPECT_TRUE(rikiuotiPagalVarda(a, b)); }
+TEST(StudentasRikiavimas, AtvirkstineTvarkaNeraTeisinga)
+{ Studentas a(&quot;Z&quot;, &quot;Z&quot;, {8}, 8), b(&quot;A&quot;, &quot;A&quot;, {8}, 8); EXPECT_FALSE(rikiuotiPagalVarda(a, b)); }
+</pre></main><footer>Dokumentacijos peržiūros paketas pagal projekto šaltinio failus.</footer></body></html>

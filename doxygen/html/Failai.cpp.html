@@ -1,0 +1,190 @@
+<!doctype html><html lang="lt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Šaltinio kodas: Failai.cpp</title><link rel="stylesheet" href="doxygen.css"><script src="search.js" defer></script></head><body><header>Studentų projektas <small> · Doxygen dokumentacija v1.5</small></header><nav><a href="index.html">Pradžia</a><a href="annotated.html">Klasės</a><a href="files.html">Failai</a><a href="hierarchy.html">Paveldėjimas</a></nav><main class="wrap"><h1>Failai.cpp</h1><p><a href="files.html">Grįžti į failų sąrašą</a></p><pre class="code">#include &quot;Failai.h&quot;
+
+#include &lt;algorithm&gt;
+#include &lt;fstream&gt;
+#include &lt;iostream&gt;
+#include &lt;iterator&gt;
+#include &lt;random&gt;
+#include &lt;stdexcept&gt;
+#include &lt;utility&gt;
+
+namespace
+{
+    constexpr int dydziai[] = { 1000, 10000, 100000, 1000000, 10000000 };
+
+    double galutinis(const Studentas&amp; s, int kriterijus)
+    {
+        return kriterijus == 2 ? s.galutineMediana() : s.galutinisVidurkis();
+    }
+
+    template &lt;typename Container&gt;
+    void strategija1(
+        const Container&amp; grupe,
+        Container&amp; vargsiukai,
+        Container&amp; kietiakiai,
+        int kriterijus)
+    {
+        vargsiukai.clear();
+        kietiakiai.clear();
+
+        for (const Studentas&amp; s : grupe)
+        {
+            if (galutinis(s, kriterijus) &lt; 5.0)
+                vargsiukai.push_back(s);
+            else
+                kietiakiai.push_back(s);
+        }
+    }
+
+    void strategija2(
+        std::vector&lt;Studentas&gt;&amp; grupe,
+        std::vector&lt;Studentas&gt;&amp; vargsiukai,
+        int kriterijus)
+    {
+        vargsiukai.clear();
+        for (auto it = grupe.begin(); it != grupe.end();)
+        {
+            if (galutinis(*it, kriterijus) &lt; 5.0)
+            {
+                vargsiukai.push_back(std::move(*it));
+                it = grupe.erase(it);
+            }
+            else
+                ++it;
+        }
+    }
+
+    void strategija2(
+        std::list&lt;Studentas&gt;&amp; grupe,
+        std::list&lt;Studentas&gt;&amp; vargsiukai,
+        int kriterijus)
+    {
+        vargsiukai.clear();
+        for (auto it = grupe.begin(); it != grupe.end();)
+        {
+            if (galutinis(*it, kriterijus) &lt; 5.0)
+            {
+                auto dabartinis = it++;
+                vargsiukai.splice(vargsiukai.end(), grupe, dabartinis);
+            }
+            else
+                ++it;
+        }
+    }
+
+    void strategija3(
+        std::vector&lt;Studentas&gt;&amp; grupe,
+        std::vector&lt;Studentas&gt;&amp; vargsiukai,
+        int kriterijus)
+    {
+        vargsiukai.clear();
+        auto riba = std::stable_partition(
+            grupe.begin(), grupe.end(),
+            [kriterijus](const Studentas&amp; s)
+            { return galutinis(s, kriterijus) &lt; 5.0; });
+
+        vargsiukai.reserve(static_cast&lt;std::size_t&gt;(
+            std::distance(grupe.begin(), riba)));
+        std::move(grupe.begin(), riba, std::back_inserter(vargsiukai));
+        grupe.erase(grupe.begin(), riba);
+    }
+
+    void strategija3(
+        std::list&lt;Studentas&gt;&amp; grupe,
+        std::list&lt;Studentas&gt;&amp; vargsiukai,
+        int kriterijus)
+    {
+        vargsiukai.clear();
+        for (auto it = grupe.begin(); it != grupe.end();)
+        {
+            auto dabartinis = it++;
+            if (galutinis(*dabartinis, kriterijus) &lt; 5.0)
+                vargsiukai.splice(vargsiukai.end(), grupe, dabartinis);
+        }
+    }
+}
+
+void generuotiTestiniusFailus(const std::vector&lt;int&gt;&amp; pasirinktiFailai)
+{
+    const std::string vardai[] = {
+        &quot;Jonas&quot;, &quot;Petras&quot;, &quot;Ona&quot;, &quot;Ieva&quot;, &quot;Lukas&quot;,
+        &quot;Mantas&quot;, &quot;Greta&quot;, &quot;Aiste&quot;, &quot;Tomas&quot;, &quot;Rokas&quot;
+    };
+
+    const std::string pavardes[] = {
+        &quot;Kazlauskas&quot;, &quot;Petrauskas&quot;, &quot;Jankauskas&quot;, &quot;Stankevicius&quot;,
+        &quot;Vasiliauskas&quot;, &quot;Zukauskas&quot;, &quot;Butkus&quot;, &quot;Paulauskas&quot;,
+        &quot;Urbonas&quot;, &quot;Savickas&quot;
+    };
+
+    std::mt19937 gen(2026);
+    std::uniform_int_distribution&lt;int&gt; pazymys(1, 10);
+    std::uniform_int_distribution&lt;int&gt; indeksas(0, 9);
+    std::uniform_int_distribution&lt;int&gt; ndKiekis(5, 10);
+
+    for (int pasirinkimas : pasirinktiFailai)
+    {
+        if (pasirinkimas &lt; 0 || pasirinkimas &gt;= 5)
+            throw std::invalid_argument(&quot;Neteisingas testinio failo pasirinkimas.&quot;);
+
+        const int n = dydziai[pasirinkimas];
+        const std::string failoVardas = &quot;studentai_&quot; + std::to_string(n) + &quot;.txt&quot;;
+        std::ofstream f(failoVardas);
+        if (!f)
+            throw std::runtime_error(&quot;Nepavyko sugeneruoti failo: &quot; + failoVardas);
+
+        f &lt;&lt; &quot;Vardas Pavarde ND1 ND2 ND3 ND4 ND5 ND6 ND7 ND8 ND9 ND10 Egzaminas\n&quot;;
+        for (int i = 0; i &lt; n; ++i)
+        {
+            f &lt;&lt; vardai[indeksas(gen)] &lt;&lt; &#x27; &#x27; &lt;&lt; pavardes[indeksas(gen)];
+            const int kiek = ndKiekis(gen);
+            for (int j = 0; j &lt; kiek; ++j)
+                f &lt;&lt; &#x27; &#x27; &lt;&lt; pazymys(gen);
+            f &lt;&lt; &#x27; &#x27; &lt;&lt; pazymys(gen) &lt;&lt; &#x27;\n&#x27;;
+        }
+        std::cout &lt;&lt; &quot;Sugeneruotas failas: &quot; &lt;&lt; failoVardas &lt;&lt; &#x27;\n&#x27;;
+    }
+}
+
+void skirstytiIGrupes(
+    std::vector&lt;Studentas&gt;&amp; grupe,
+    std::vector&lt;Studentas&gt;&amp; vargsiukai,
+    std::vector&lt;Studentas&gt;&amp; kietiakiai,
+    int kriterijus,
+    int strategija)
+{
+    if (kriterijus != 1 &amp;&amp; kriterijus != 2)
+        throw std::invalid_argument(&quot;Neteisingas kriterijus.&quot;);
+    kietiakiai.clear();
+
+    if (strategija == 1)
+        strategija1(grupe, vargsiukai, kietiakiai, kriterijus);
+    else if (strategija == 2)
+        strategija2(grupe, vargsiukai, kriterijus);
+    else if (strategija == 3)
+        strategija3(grupe, vargsiukai, kriterijus);
+    else
+        throw std::invalid_argument(&quot;Neteisingas strategijos numeris.&quot;);
+}
+
+void skirstytiIGrupes(
+    std::list&lt;Studentas&gt;&amp; grupe,
+    std::list&lt;Studentas&gt;&amp; vargsiukai,
+    std::list&lt;Studentas&gt;&amp; kietiakiai,
+    int kriterijus,
+    int strategija)
+{
+    if (kriterijus != 1 &amp;&amp; kriterijus != 2)
+        throw std::invalid_argument(&quot;Neteisingas kriterijus.&quot;);
+    kietiakiai.clear();
+
+    if (strategija == 1)
+        strategija1(grupe, vargsiukai, kietiakiai, kriterijus);
+    else if (strategija == 2)
+        strategija2(grupe, vargsiukai, kriterijus);
+    else if (strategija == 3)
+        strategija3(grupe, vargsiukai, kriterijus);
+    else
+        throw std::invalid_argument(&quot;Neteisingas strategijos numeris.&quot;);
+}
+</pre></main><footer>Dokumentacijos peržiūros paketas pagal projekto šaltinio failus.</footer></body></html>

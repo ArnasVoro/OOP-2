@@ -1,0 +1,1 @@
+digraph G { rankdir=BT; graph [bgcolor="white"]; node [shape=box,style="rounded,filled",fillcolor="#e8f1fa",color="#54738f",fontname="Arial"]; Zmogus [label="Zmogus\n(abstrakti bazinė klasė)"]; Studentas [label="Studentas"]; Studentas -> Zmogus [arrowhead=empty]; }

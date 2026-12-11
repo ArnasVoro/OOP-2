@@ -1,0 +1,27 @@
+<!doctype html><html lang="lt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Šaltinio kodas: Failai.h</title><link rel="stylesheet" href="doxygen.css"><script src="search.js" defer></script></head><body><header>Studentų projektas <small> · Doxygen dokumentacija v1.5</small></header><nav><a href="index.html">Pradžia</a><a href="annotated.html">Klasės</a><a href="files.html">Failai</a><a href="hierarchy.html">Paveldėjimas</a></nav><main class="wrap"><h1>Failai.h</h1><p><a href="files.html">Grįžti į failų sąrašą</a></p><pre class="code">#pragma once
+
+#include &quot;Studentas.h&quot;
+
+#include &lt;list&gt;
+#include &lt;vector&gt;
+
+void generuotiTestiniusFailus(
+    const std::vector&lt;int&gt;&amp; pasirinktiFailai
+);
+
+void skirstytiIGrupes(
+    std::vector&lt;Studentas&gt;&amp; grupe,
+    std::vector&lt;Studentas&gt;&amp; vargsiukai,
+    std::vector&lt;Studentas&gt;&amp; kietiakiai,
+    int kriterijus,
+    int strategija = 1
+);
+
+void skirstytiIGrupes(
+    std::list&lt;Studentas&gt;&amp; grupe,
+    std::list&lt;Studentas&gt;&amp; vargsiukai,
+    std::list&lt;Studentas&gt;&amp; kietiakiai,
+    int kriterijus,
+    int strategija = 1
+);
+</pre></main><footer>Dokumentacijos peržiūros paketas pagal projekto šaltinio failus.</footer></body></html>

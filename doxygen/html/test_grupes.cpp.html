@@ -1,0 +1,71 @@
+<!doctype html><html lang="lt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Šaltinio kodas: tests/test_grupes.cpp</title><link rel="stylesheet" href="doxygen.css"><script src="search.js" defer></script></head><body><header>Studentų projektas <small> · Doxygen dokumentacija v1.5</small></header><nav><a href="index.html">Pradžia</a><a href="annotated.html">Klasės</a><a href="files.html">Failai</a><a href="hierarchy.html">Paveldėjimas</a></nav><main class="wrap"><h1>tests/test_grupes.cpp</h1><p><a href="files.html">Grįžti į failų sąrašą</a></p><pre class="code">#include &quot;Failai.h&quot;
+#include &lt;gtest/gtest.h&gt;
+#include &lt;list&gt;
+#include &lt;vector&gt;
+
+namespace {
+Studentas geras(const std::string&amp; v) { return Studentas(v,&quot;Geras&quot;,{9,10},10); }
+Studentas silpnas(const std::string&amp; v) { return Studentas(v,&quot;Silpnas&quot;,{1,2},2); }
+}
+
+TEST(GrupiuSkirstymasVector, Strategija1AtskiraAbiGrupes) {
+ std::vector&lt;Studentas&gt; visi{silpnas(&quot;A&quot;),geras(&quot;B&quot;),silpnas(&quot;C&quot;)}, blogi, geri; skirstytiIGrupes(visi,blogi,geri,1,1); EXPECT_EQ(blogi.size(),2u); EXPECT_EQ(geri.size(),1u); EXPECT_EQ(visi.size(),3u);
+}
+TEST(GrupiuSkirstymasVector, Strategija1PaliekaPradineGrupe) {
+ std::vector&lt;Studentas&gt; visi{silpnas(&quot;A&quot;),geras(&quot;B&quot;)}, blogi, geri; skirstytiIGrupes(visi,blogi,geri,1,1); EXPECT_EQ(visi.size(),2u);
+}
+TEST(GrupiuSkirstymasVector, Strategija2PerkeliaSilpnus) {
+ std::vector&lt;Studentas&gt; visi{silpnas(&quot;A&quot;),geras(&quot;B&quot;),silpnas(&quot;C&quot;)}, blogi, geri; skirstytiIGrupes(visi,blogi,geri,1,2); EXPECT_EQ(blogi.size(),2u); EXPECT_EQ(visi.size(),1u); EXPECT_EQ(geri.size(),0u);
+}
+TEST(GrupiuSkirstymasVector, Strategija3PerkeliaSilpnus) {
+ std::vector&lt;Studentas&gt; visi{geras(&quot;A&quot;),silpnas(&quot;B&quot;),silpnas(&quot;C&quot;)}, blogi, geri; skirstytiIGrupes(visi,blogi,geri,1,3); EXPECT_EQ(blogi.size(),2u); EXPECT_EQ(visi.size(),1u);
+}
+TEST(GrupiuSkirstymasVector, Strategija1NaudojaMediana) {
+ std::vector&lt;Studentas&gt; visi{Studentas(&quot;A&quot;,&quot;A&quot;,{1,10},8)}, blogi, geri; skirstytiIGrupes(visi,blogi,geri,2,1); EXPECT_EQ(geri.size()+blogi.size(),1u);
+}
+TEST(GrupiuSkirstymasVector, NeteisingasKriterijusAtmeta) {
+ std::vector&lt;Studentas&gt; a,b,c; EXPECT_THROW(skirstytiIGrupes(a,b,c,0,1),std::invalid_argument); EXPECT_THROW(skirstytiIGrupes(a,b,c,3,1),std::invalid_argument);
+}
+TEST(GrupiuSkirstymasVector, NeteisingaStrategijaAtmeta) {
+ std::vector&lt;Studentas&gt; a,b,c; EXPECT_THROW(skirstytiIGrupes(a,b,c,1,0),std::invalid_argument); EXPECT_THROW(skirstytiIGrupes(a,b,c,1,4),std::invalid_argument);
+}
+TEST(GrupiuSkirstymasVector, IsvaloAnkstesnesRezultatuGrupes) {
+ std::vector&lt;Studentas&gt; a{geras(&quot;A&quot;)}, b{geras(&quot;B&quot;)}, c{silpnas(&quot;C&quot;)}; skirstytiIGrupes(a,b,c,1,1); EXPECT_EQ(b.size(),0u); EXPECT_EQ(c.size(),1u);
+}
+TEST(GrupiuSkirstymasVector, TusciaGrupeNesukeliaKlaidos) {
+ std::vector&lt;Studentas&gt; a,b,c; EXPECT_NO_THROW(skirstytiIGrupes(a,b,c,1,1)); EXPECT_TRUE(b.empty()); EXPECT_TRUE(c.empty());
+}
+TEST(GrupiuSkirstymasVector, VienasSilpnasStudentas) {
+ std::vector&lt;Studentas&gt; a{silpnas(&quot;A&quot;)},b,c; skirstytiIGrupes(a,b,c,1,1); EXPECT_EQ(b.size(),1u); EXPECT_TRUE(c.empty());
+}
+TEST(GrupiuSkirstymasVector, VienasGerasStudentas) {
+ std::vector&lt;Studentas&gt; a{geras(&quot;A&quot;)},b,c; skirstytiIGrupes(a,b,c,1,1); EXPECT_TRUE(b.empty()); EXPECT_EQ(c.size(),1u);
+}
+TEST(GrupiuSkirstymasList, Strategija1AtskiraAbiGrupes) {
+ std::list&lt;Studentas&gt; a{silpnas(&quot;A&quot;),geras(&quot;B&quot;)},b,c; skirstytiIGrupes(a,b,c,1,1); EXPECT_EQ(b.size(),1u); EXPECT_EQ(c.size(),1u); EXPECT_EQ(a.size(),2u);
+}
+TEST(GrupiuSkirstymasList, Strategija2PerkeliaSilpnus) {
+ std::list&lt;Studentas&gt; a{silpnas(&quot;A&quot;),geras(&quot;B&quot;),silpnas(&quot;C&quot;)},b,c; skirstytiIGrupes(a,b,c,1,2); EXPECT_EQ(b.size(),2u); EXPECT_EQ(a.size(),1u);
+}
+TEST(GrupiuSkirstymasList, Strategija3PerkeliaSilpnus) {
+ std::list&lt;Studentas&gt; a{geras(&quot;A&quot;),silpnas(&quot;B&quot;),silpnas(&quot;C&quot;)},b,c; skirstytiIGrupes(a,b,c,1,3); EXPECT_EQ(b.size(),2u); EXPECT_EQ(a.size(),1u);
+}
+TEST(GrupiuSkirstymasList, NeteisingasKriterijusAtmeta) {
+ std::list&lt;Studentas&gt; a,b,c; EXPECT_THROW(skirstytiIGrupes(a,b,c,5,1),std::invalid_argument);
+}
+TEST(GrupiuSkirstymasList, NeteisingaStrategijaAtmeta) {
+ std::list&lt;Studentas&gt; a,b,c; EXPECT_THROW(skirstytiIGrupes(a,b,c,1,9),std::invalid_argument);
+}
+TEST(GrupiuSkirstymasList, TusciaGrupeNesukeliaKlaidos) {
+ std::list&lt;Studentas&gt; a,b,c; EXPECT_NO_THROW(skirstytiIGrupes(a,b,c,2,3)); EXPECT_TRUE(a.empty()); EXPECT_TRUE(b.empty());
+}
+TEST(GrupiuSkirstymasList, Strategija1PaliekaPradineGrupe) {
+ std::list&lt;Studentas&gt; a{silpnas(&quot;A&quot;),geras(&quot;B&quot;)},b,c; skirstytiIGrupes(a,b,c,2,1); EXPECT_EQ(a.size(),2u);
+}
+TEST(GrupiuSkirstymasList, Strategija2IsvaloAnkstesniusSilpnus) {
+ std::list&lt;Studentas&gt; a{geras(&quot;A&quot;)},b{silpnas(&quot;B&quot;)},c; skirstytiIGrupes(a,b,c,1,2); EXPECT_TRUE(b.empty()); EXPECT_EQ(a.size(),1u);
+}
+TEST(GrupiuSkirstymasList, Strategija3IsvaloAnkstesniusSilpnus) {
+ std::list&lt;Studentas&gt; a{geras(&quot;A&quot;)},b{silpnas(&quot;B&quot;)},c; skirstytiIGrupes(a,b,c,1,3); EXPECT_TRUE(b.empty()); EXPECT_EQ(a.size(),1u);
+}
+</pre></main><footer>Dokumentacijos peržiūros paketas pagal projekto šaltinio failus.</footer></body></html>

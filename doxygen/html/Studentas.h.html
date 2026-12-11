@@ -1,0 +1,74 @@
+<!doctype html><html lang="lt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Šaltinio kodas: Studentas.h</title><link rel="stylesheet" href="doxygen.css"><script src="search.js" defer></script></head><body><header>Studentų projektas <small> · Doxygen dokumentacija v1.5</small></header><nav><a href="index.html">Pradžia</a><a href="annotated.html">Klasės</a><a href="files.html">Failai</a><a href="hierarchy.html">Paveldėjimas</a></nav><main class="wrap"><h1>Studentas.h</h1><p><a href="files.html">Grįžti į failų sąrašą</a></p><pre class="code">#pragma once
+
+#include &quot;Zmogus.h&quot;
+
+#include &lt;iosfwd&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+#include &lt;list&gt;
+
+// Studentas yra isvestine klase is abstrakcios bazines klases Zmogus.
+class Studentas : public Zmogus
+{
+public:
+    Studentas() noexcept;
+
+    Studentas(std::string vardas, std::string pavarde,
+        std::vector&lt;int&gt; namuDarbai, int egzaminas);
+
+    // Rule of Three
+    Studentas(const Studentas&amp; kitas);
+    Studentas&amp; operator=(const Studentas&amp; kitas);
+    ~Studentas() override;
+
+    // Papildomai realizuoti perkėlimo metodai.
+    Studentas(Studentas&amp;&amp; kitas) noexcept;
+    Studentas&amp; operator=(Studentas&amp;&amp; kitas) noexcept;
+
+    const std::vector&lt;int&gt;&amp; namuDarbai() const noexcept;
+    int egzaminoPazymys() const noexcept;
+    double galutinisVidurkis() const noexcept;
+    double galutineMediana() const noexcept;
+
+    static double skaiciuotiVidurki(
+        const std::vector&lt;int&gt;&amp; pazymiai);
+
+    static double skaiciuotiMediana(
+        const std::vector&lt;int&gt;&amp; pazymiai);
+
+    // Zmogus abstrakti klase; Studentas realizuoja jos grynaja virtualia funkcija.
+    void spausdinti(std::ostream&amp; out) const override;
+
+private:
+    std::vector&lt;int&gt; namuDarbai_;
+    int egzaminas_;
+    double galutinisVid_;
+    double galutinisMed_;
+
+    void apskaiciuotiGalutinius();
+};
+
+// Ivesties formatas: vardas pavarde ND_kiekis ND1 ... NDn egzaminas
+std::istream&amp; operator&gt;&gt;(std::istream&amp; in, Studentas&amp; studentas);
+std::ostream&amp; operator&lt;&lt;(std::ostream&amp; out, const Studentas&amp; studentas);
+
+bool rikiuotiPagalVarda(
+    const Studentas&amp; a,
+    const Studentas&amp; b);
+
+void nuskaitytiIsFailo(
+    const std::string&amp; failas,
+    std::vector&lt;Studentas&gt;&amp; grupe);
+
+void nuskaitytiIsFailo(
+    const std::string&amp; failas,
+    std::list&lt;Studentas&gt;&amp; grupe);
+
+void issaugotiIFaila(
+    const std::string&amp; failas,
+    const std::vector&lt;Studentas&gt;&amp; grupe);
+
+void issaugotiIFaila(
+    const std::string&amp; failas,
+    const std::list&lt;Studentas&gt;&amp; grupe);
+</pre></main><footer>Dokumentacijos peržiūros paketas pagal projekto šaltinio failus.</footer></body></html>

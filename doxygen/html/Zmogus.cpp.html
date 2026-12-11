@@ -1,0 +1,21 @@
+<!doctype html><html lang="lt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Šaltinio kodas: Zmogus.cpp</title><link rel="stylesheet" href="doxygen.css"><script src="search.js" defer></script></head><body><header>Studentų projektas <small> · Doxygen dokumentacija v1.5</small></header><nav><a href="index.html">Pradžia</a><a href="annotated.html">Klasės</a><a href="files.html">Failai</a><a href="hierarchy.html">Paveldėjimas</a></nav><main class="wrap"><h1>Zmogus.cpp</h1><p><a href="files.html">Grįžti į failų sąrašą</a></p><pre class="code">#include &quot;Zmogus.h&quot;
+
+#include &lt;stdexcept&gt;
+
+Zmogus::Zmogus(std::string vardas, std::string pavarde)
+    : vardas_(std::move(vardas)), pavarde_(std::move(pavarde))
+{
+    if (vardas_.empty() || pavarde_.empty())
+        throw std::invalid_argument(&quot;Zmogaus vardas ir pavarde negali buti tusti.&quot;);
+}
+
+const std::string&amp; Zmogus::vardas() const noexcept
+{
+    return vardas_;
+}
+
+const std::string&amp; Zmogus::pavarde() const noexcept
+{
+    return pavarde_;
+}
+</pre></main><footer>Dokumentacijos peržiūros paketas pagal projekto šaltinio failus.</footer></body></html>

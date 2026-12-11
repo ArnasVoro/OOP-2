@@ -1,0 +1,1 @@
+/* Navigation is rendered directly in each page. */

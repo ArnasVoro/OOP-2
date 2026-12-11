@@ -1,0 +1,31 @@
+<!doctype html><html lang="lt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Šaltinio kodas: Zmogus.h</title><link rel="stylesheet" href="doxygen.css"><script src="search.js" defer></script></head><body><header>Studentų projektas <small> · Doxygen dokumentacija v1.5</small></header><nav><a href="index.html">Pradžia</a><a href="annotated.html">Klasės</a><a href="files.html">Failai</a><a href="hierarchy.html">Paveldėjimas</a></nav><main class="wrap"><h1>Zmogus.h</h1><p><a href="files.html">Grįžti į failų sąrašą</a></p><pre class="code">#pragma once
+
+#include &lt;iosfwd&gt;
+#include &lt;string&gt;
+#include &lt;utility&gt;
+
+// Abstrakti bazine klase, apibudinanti bendra zmogaus informacija.
+class Zmogus
+{
+public:
+    Zmogus() = default;
+    Zmogus(std::string vardas, std::string pavarde);
+
+    Zmogus(const Zmogus&amp; kitas) = default;
+    Zmogus&amp; operator=(const Zmogus&amp; kitas) = default;
+    Zmogus(Zmogus&amp;&amp; kitas) noexcept = default;
+    Zmogus&amp; operator=(Zmogus&amp;&amp; kitas) noexcept = default;
+
+    virtual ~Zmogus() = default;
+
+    const std::string&amp; vardas() const noexcept;
+    const std::string&amp; pavarde() const noexcept;
+
+    // Grynoji virtuali funkcija padaro klase abstrakcia.
+    virtual void spausdinti(std::ostream&amp; out) const = 0;
+
+private:
+    std::string vardas_;
+    std::string pavarde_;
+};
+</pre></main><footer>Dokumentacijos peržiūros paketas pagal projekto šaltinio failus.</footer></body></html>

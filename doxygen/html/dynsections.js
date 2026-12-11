@@ -1,0 +1,1 @@
+document.querySelectorAll('[data-toggle]').forEach(e=>e.addEventListener('click',()=>{const t=document.getElementById(e.dataset.toggle);if(t)t.hidden=!t.hidden}));

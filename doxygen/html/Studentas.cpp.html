@@ -1,0 +1,349 @@
+<!doctype html><html lang="lt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Šaltinio kodas: Studentas.cpp</title><link rel="stylesheet" href="doxygen.css"><script src="search.js" defer></script></head><body><header>Studentų projektas <small> · Doxygen dokumentacija v1.5</small></header><nav><a href="index.html">Pradžia</a><a href="annotated.html">Klasės</a><a href="files.html">Failai</a><a href="hierarchy.html">Paveldėjimas</a></nav><main class="wrap"><h1>Studentas.cpp</h1><p><a href="files.html">Grįžti į failų sąrašą</a></p><pre class="code">#include &quot;Studentas.h&quot;
+
+#include &lt;algorithm&gt;
+#include &lt;fstream&gt;
+#include &lt;iomanip&gt;
+#include &lt;istream&gt;
+#include &lt;ostream&gt;
+#include &lt;sstream&gt;
+#include &lt;stdexcept&gt;
+#include &lt;utility&gt;
+
+Studentas::Studentas() noexcept
+    : Zmogus(), namuDarbai_(), egzaminas_(0),
+      galutinisVid_(0.0), galutinisMed_(0.0)
+{
+}
+
+Studentas::Studentas(std::string vardas, std::string pavarde,
+    std::vector&lt;int&gt; namuDarbai, int egzaminas)
+    : Zmogus(std::move(vardas), std::move(pavarde)),
+      namuDarbai_(std::move(namuDarbai)), egzaminas_(egzaminas),
+      galutinisVid_(0.0), galutinisMed_(0.0)
+{
+    if (egzaminas_ &lt; 1 || egzaminas_ &gt; 10)
+        throw std::invalid_argument(
+            &quot;Egzamino pazymys turi buti nuo 1 iki 10.&quot;);
+
+    for (int pazymys : namuDarbai_)
+        if (pazymys &lt; 1 || pazymys &gt; 10)
+            throw std::invalid_argument(
+                &quot;Namu darbu pazymiai turi buti nuo 1 iki 10.&quot;);
+
+    apskaiciuotiGalutinius();
+}
+
+// Kopijavimo konstruktorius: string ir vector kopijuojami giliai.
+Studentas::Studentas(const Studentas&amp; kitas)
+    : Zmogus(kitas), namuDarbai_(kitas.namuDarbai_),
+      egzaminas_(kitas.egzaminas_),
+      galutinisVid_(kitas.galutinisVid_),
+      galutinisMed_(kitas.galutinisMed_)
+{
+}
+
+// Kopijavimo priskyrimo operatorius.
+Studentas&amp; Studentas::operator=(const Studentas&amp; kitas)
+{
+    if (this != &amp;kitas)
+    {
+        Zmogus::operator=(kitas);
+        namuDarbai_ = kitas.namuDarbai_;
+        egzaminas_ = kitas.egzaminas_;
+        galutinisVid_ = kitas.galutinisVid_;
+        galutinisMed_ = kitas.galutinisMed_;
+    }
+
+    return *this;
+}
+
+// Destruktorius. STL nariai (string ir vector) atlaisvina atminti patys.
+Studentas::~Studentas() = default;
+
+Studentas::Studentas(Studentas&amp;&amp; kitas) noexcept
+    : Zmogus(std::move(kitas)),
+      namuDarbai_(std::move(kitas.namuDarbai_)),
+      egzaminas_(kitas.egzaminas_),
+      galutinisVid_(kitas.galutinisVid_),
+      galutinisMed_(kitas.galutinisMed_)
+{
+}
+
+Studentas&amp; Studentas::operator=(Studentas&amp;&amp; kitas) noexcept
+{
+    if (this != &amp;kitas)
+    {
+        Zmogus::operator=(std::move(kitas));
+        namuDarbai_ = std::move(kitas.namuDarbai_);
+        egzaminas_ = kitas.egzaminas_;
+        galutinisVid_ = kitas.galutinisVid_;
+        galutinisMed_ = kitas.galutinisMed_;
+    }
+
+    return *this;
+}
+
+const std::vector&lt;int&gt;&amp; Studentas::namuDarbai() const noexcept
+{
+    return namuDarbai_;
+}
+
+int Studentas::egzaminoPazymys() const noexcept
+{
+    return egzaminas_;
+}
+
+double Studentas::galutinisVidurkis() const noexcept
+{
+    return galutinisVid_;
+}
+
+double Studentas::galutineMediana() const noexcept
+{
+    return galutinisMed_;
+}
+
+double Studentas::skaiciuotiVidurki(
+    const std::vector&lt;int&gt;&amp; pazymiai)
+{
+    if (pazymiai.empty())
+        return 0.0;
+
+    double suma = 0.0;
+    for (int pazymys : pazymiai)
+        suma += pazymys;
+
+    return suma / pazymiai.size();
+}
+
+double Studentas::skaiciuotiMediana(
+    const std::vector&lt;int&gt;&amp; pazymiai)
+{
+    if (pazymiai.empty())
+        return 0.0;
+
+    std::vector&lt;int&gt; kopija = pazymiai;
+    std::sort(kopija.begin(), kopija.end());
+
+    const std::size_t vidurys = kopija.size() / 2;
+    if (kopija.size() % 2 == 1)
+        return kopija[vidurys];
+
+    return (kopija[vidurys - 1] + kopija[vidurys]) / 2.0;
+}
+
+void Studentas::apskaiciuotiGalutinius()
+{
+    galutinisVid_ =
+        0.4 * skaiciuotiVidurki(namuDarbai_) + 0.6 * egzaminas_;
+
+    galutinisMed_ =
+        0.4 * skaiciuotiMediana(namuDarbai_) + 0.6 * egzaminas_;
+}
+
+// Ivedimo operatorius priima viena studento irasa su ND pazymiu kiekiu.
+std::istream&amp; operator&gt;&gt;(std::istream&amp; in, Studentas&amp; studentas)
+{
+    std::string vardas;
+    std::string pavarde;
+    int ndKiekis = 0;
+
+    if (!(in &gt;&gt; vardas &gt;&gt; pavarde &gt;&gt; ndKiekis))
+        return in;
+
+    if (ndKiekis &lt; 0 || ndKiekis &gt; 10000)
+    {
+        in.setstate(std::ios::failbit);
+        return in;
+    }
+
+    std::vector&lt;int&gt; nd;
+    nd.reserve(static_cast&lt;std::size_t&gt;(ndKiekis));
+
+    for (int i = 0; i &lt; ndKiekis; ++i)
+    {
+        int pazymys;
+        if (!(in &gt;&gt; pazymys))
+            return in;
+
+        if (pazymys &lt; 1 || pazymys &gt; 10)
+        {
+            in.setstate(std::ios::failbit);
+            return in;
+        }
+
+        nd.push_back(pazymys);
+    }
+
+    int egzaminas;
+    if (!(in &gt;&gt; egzaminas))
+        return in;
+
+    if (egzaminas &lt; 1 || egzaminas &gt; 10)
+    {
+        in.setstate(std::ios::failbit);
+        return in;
+    }
+
+    try
+    {
+        Studentas laikinas(
+            std::move(vardas), std::move(pavarde),
+            std::move(nd), egzaminas);
+        studentas = std::move(laikinas);
+    }
+    catch (const std::exception&amp;)
+    {
+        in.setstate(std::ios::failbit);
+    }
+
+    return in;
+}
+
+// Studentas realizuoja abstrakcios Zmogus klases spausdinimo funkcija.
+void Studentas::spausdinti(std::ostream&amp; out) const
+{
+    const std::ios::fmtflags ankstesnesVeliaveles = out.flags();
+    const std::streamsize ankstesnisTikslumas = out.precision();
+
+    out &lt;&lt; &quot;Vardas: &quot; &lt;&lt; vardas()
+        &lt;&lt; &quot; | Pavarde: &quot; &lt;&lt; pavarde()
+        &lt;&lt; &quot; | ND: &quot;;
+
+    if (namuDarbai_.empty())
+        out &lt;&lt; &quot;nera&quot;;
+    else
+    {
+        for (std::size_t i = 0; i &lt; namuDarbai_.size(); ++i)
+        {
+            if (i != 0)
+                out &lt;&lt; &#x27; &#x27;;
+            out &lt;&lt; namuDarbai_[i];
+        }
+    }
+
+    out &lt;&lt; &quot; | Egzaminas: &quot; &lt;&lt; egzaminoPazymys()
+        &lt;&lt; &quot; | Galutinis (vid.): &quot; &lt;&lt; std::fixed &lt;&lt; std::setprecision(2)
+        &lt;&lt; galutinisVidurkis()
+        &lt;&lt; &quot; | Galutinis (med.): &quot; &lt;&lt; galutineMediana();
+
+    out.flags(ankstesnesVeliaveles);
+    out.precision(ankstesnisTikslumas);
+}
+
+// Isvesties operatorius tinka tiek cout, tiek ofstream srautams.
+std::ostream&amp; operator&lt;&lt;(std::ostream&amp; out, const Studentas&amp; studentas)
+{
+    studentas.spausdinti(out);
+    return out;
+}
+
+bool rikiuotiPagalVarda(const Studentas&amp; a, const Studentas&amp; b)
+{
+    if (a.vardas() != b.vardas())
+        return a.vardas() &lt; b.vardas();
+    return a.pavarde() &lt; b.pavarde();
+}
+
+template &lt;typename Container&gt;
+void nuskaityti(const std::string&amp; failas, Container&amp; grupe)
+{
+    std::ifstream f(failas);
+    if (!f)
+        throw std::runtime_error(&quot;Nepavyko atidaryti failo: &quot; + failas);
+
+    grupe.clear();
+    std::string eilute;
+    std::getline(f, eilute); // praleidziama antraste
+
+    while (std::getline(f, eilute))
+    {
+        if (eilute.empty())
+            continue;
+
+        std::stringstream ss(eilute);
+        std::string vardas, pavarde;
+        if (!(ss &gt;&gt; vardas &gt;&gt; pavarde))
+            continue;
+
+        std::vector&lt;int&gt; pazymiai;
+        int pazymys;
+        bool neteisingas = false;
+
+        while (ss &gt;&gt; pazymys)
+        {
+            if (pazymys &lt; 1 || pazymys &gt; 10)
+            {
+                neteisingas = true;
+                break;
+            }
+            pazymiai.push_back(pazymys);
+        }
+
+        if (neteisingas || !ss.eof() || pazymiai.empty())
+            continue;
+
+        const int egzaminas = pazymiai.back();
+        pazymiai.pop_back();
+
+        grupe.emplace_back(
+            std::move(vardas), std::move(pavarde),
+            std::move(pazymiai), egzaminas);
+    }
+}
+
+void nuskaitytiIsFailo(
+    const std::string&amp; failas,
+    std::vector&lt;Studentas&gt;&amp; grupe)
+{
+    nuskaityti(failas, grupe);
+}
+
+void nuskaitytiIsFailo(
+    const std::string&amp; failas,
+    std::list&lt;Studentas&gt;&amp; grupe)
+{
+    nuskaityti(failas, grupe);
+}
+
+template &lt;typename Container&gt;
+void issaugoti(
+    const std::string&amp; failas,
+    const Container&amp; grupe)
+{
+    std::ofstream f(failas);
+    if (!f)
+        throw std::runtime_error(&quot;Nepavyko sukurti failo: &quot; + failas);
+
+    f &lt;&lt; std::left
+      &lt;&lt; std::setw(15) &lt;&lt; &quot;Pavarde&quot;
+      &lt;&lt; std::setw(15) &lt;&lt; &quot;Vardas&quot;
+      &lt;&lt; std::setw(20) &lt;&lt; &quot;Galutinis (Vid.)&quot;
+      &lt;&lt; std::setw(20) &lt;&lt; &quot;Galutinis (Med.)&quot; &lt;&lt; &#x27;\n&#x27;;
+    f &lt;&lt; std::string(70, &#x27;-&#x27;) &lt;&lt; &#x27;\n&#x27;;
+
+    for (const Studentas&amp; s : grupe)
+    {
+        f &lt;&lt; std::left
+          &lt;&lt; std::setw(15) &lt;&lt; s.pavarde()
+          &lt;&lt; std::setw(15) &lt;&lt; s.vardas()
+          &lt;&lt; std::fixed &lt;&lt; std::setprecision(2)
+          &lt;&lt; std::setw(20) &lt;&lt; s.galutinisVidurkis()
+          &lt;&lt; std::setw(20) &lt;&lt; s.galutineMediana() &lt;&lt; &#x27;\n&#x27;;
+    }
+}
+
+void issaugotiIFaila(
+    const std::string&amp; failas,
+    const std::vector&lt;Studentas&gt;&amp; grupe)
+{
+    issaugoti(failas, grupe);
+}
+
+void issaugotiIFaila(
+    const std::string&amp; failas,
+    const std::list&lt;Studentas&gt;&amp; grupe)
+{
+    issaugoti(failas, grupe);
+}
+</pre></main><footer>Dokumentacijos peržiūros paketas pagal projekto šaltinio failus.</footer></body></html>

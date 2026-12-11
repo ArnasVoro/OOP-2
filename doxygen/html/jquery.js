@@ -1,0 +1,1 @@
+/* Lightweight local placeholder: no external dependency required. */
