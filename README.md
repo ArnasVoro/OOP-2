@@ -278,7 +278,7 @@ Naudojamos efektyvesnės konteinerių operacijos ir STL algoritmai, siekiant sum
 
 
 
-# Studentų programa – v1.5
+# Studentų programa – v2.0
 
 ## Apie projektą
 
